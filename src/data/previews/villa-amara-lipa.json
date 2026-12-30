@@ -1,0 +1,77 @@
+{
+  "slug": "villa-amara-lipa",
+  "propertyName": "Villa Amara Lipa",
+  "tagline": "Modern Private Hot Spring Pool Villa & Garden Pavilion",
+  "location": "Brgy. Sabang, Lipa City, Batangas",
+  "distanceNote": "10 mins from STAR Tollway · Balete Exit",
+  "verifiedDomain": "villaamaralipa.vercel.app (Concept Preview)",
+  "messengerHandle": "directmarkstudio",
+  "promoCode": "AMARA10",
+  "wifiSsid": "VillaAmara_Fiber_5G",
+  "wifiPassword": "AmaraStay2026",
+  "heroImages": [
+    "/assets/resort-pool-hero.jpg",
+    "/assets/resort-villa-interior.jpg",
+    "/assets/resort-cabana-cottage.jpg"
+  ],
+  "amenities": [
+    "Heated Mineral Pool",
+    "4 Air-Conditioned Suites",
+    "Garden Dining Pavilion",
+    "150 Mbps Fiber Wi-Fi",
+    "Up to 22 Guests"
+  ],
+  "payoutAccounts": [
+    {
+      "bankLabel": "Official Registered Account",
+      "accountName": "Villa Amara Lipa Staycations",
+      "accountMask": "Verify exact name before transfer"
+    }
+  ],
+  "rates": {
+    "day_tour": 8500,
+    "night_swim": 9500,
+    "overnight": 16500,
+    "cottage": 1800,
+    "extraPaxRate": 300
+  },
+  "bookedOffsetDays": {
+    "1": ["day_tour"],
+    "2": ["overnight"],
+    "4": ["day_tour", "night_swim", "overnight", "cottage"],
+    "6": ["night_swim"],
+    "10": ["overnight"],
+    "13": ["day_tour", "cottage"]
+  },
+  "nearbySpots": [
+    {
+      "name": "Lomi Haus & Bulalo sa Sabang",
+      "category": "Local Batangas Eatery",
+      "distance": "3 mins away",
+      "hours": "6:30 AM – 9:00 PM",
+      "phone": "0917-318-2294"
+    },
+    {
+      "name": "SM City Lipa & Robinsons Place",
+      "category": "Groceries & Dining",
+      "distance": "7 mins away",
+      "hours": "10:00 AM – 9:00 PM",
+      "phone": "Direct grab/trike"
+    },
+    {
+      "name": "Kape Lipa Roastery",
+      "category": "Specialty Coffee & Pastries",
+      "distance": "6 mins away",
+      "hours": "7:00 AM – 10:00 PM",
+      "phone": "0917-882-3310"
+    },
+    {
+      "name": "Sabang Tube Ice & LPG Station",
+      "category": "Ice, Charcoal & Supplies",
+      "distance": "2 mins away",
+      "hours": "6:00 AM – 10:00 PM",
+      "phone": "0928-440-1988"
+    }
+  ],
+  "preparedForNote": "Prepared exclusively for Villa Amara Lipa — Lipa City, Batangas"
+}

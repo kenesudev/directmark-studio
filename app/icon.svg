@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64" role="img" aria-label="Directmark Studio">
+  <rect width="64" height="64" rx="14" fill="#0D0E0D" />
+  <g transform="translate(5, 11.5) scale(0.84)">
+    <polygon points="4,9 9,4 26,21 26,27 9,44 4,39 19,24" fill="#FFFFFF" />
+    <polygon points="21,9 26,4 43,21 43,27 26,44 21,39 36,24" fill="#FFFFFF" />
+    <rect x="49" y="19.5" width="9" height="9" fill="#15803D" />
+  </g>
+</svg>
