@@ -14,6 +14,7 @@ export interface CafeItem {
   image: string;
   available: boolean;
   isDrink: boolean;
+  oatIncluded?: boolean;
   featured?: boolean;
   tag?: string;
 }
@@ -39,6 +40,8 @@ export interface LoyaltyProfile {
 
 export type ResortSlotType = "day_tour" | "night_swim" | "overnight" | "cottage";
 
+export type ResortSlotStatus = "available" | "pending" | "booked";
+
 export interface ResortSlotDefinition {
   id: ResortSlotType;
   label: string;
@@ -63,12 +66,20 @@ export interface ResortAddOn {
   description: string;
 }
 
+export interface VerifiedPaymentAccount {
+  label: string;
+  accountName: string;
+  reviewUrl: string;
+}
+
 /**
- * Date string key format: YYYY-MM-DD -> array of booked slot types
+ * Date string key format: YYYY-MM-DD -> array of slot types
  */
 export type ResortBookingsMap = Record<string, ResortSlotType[]>;
 
 export interface ResortState {
   rates: ResortRates;
   bookings: ResortBookingsMap;
+  pendingBookings: ResortBookingsMap;
+  verifiedPaymentAccount: VerifiedPaymentAccount;
 }

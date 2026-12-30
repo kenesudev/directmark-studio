@@ -13,6 +13,11 @@ export function buildViberUrl(message: string): string {
   return `viber://forward?text=${encodeURIComponent(message)}`;
 }
 
+export function buildViberChatUrl(phoneNumber: string): string {
+  const cleaned = phoneNumber.replace(/[^\d+]/g, "");
+  return `viber://chat?number=${encodeURIComponent(cleaned)}`;
+}
+
 export async function copyToClipboard(text: string): Promise<boolean> {
   if (typeof navigator !== "undefined" && navigator.clipboard?.writeText) {
     try {

@@ -1,3 +1,4 @@
+import { STUDIO_CONFIG } from "@/src/config/studio";
 import {
   CafeItem,
   LoyaltyProfile,
@@ -8,18 +9,9 @@ import {
 
 export const CAFE_DEMO_PIN = "1234";
 export const RESORT_DEMO_PIN = "1234";
+export const RESORT_OWNER_MASTER_PIN = "9999";
 
-export const BRAND_CONTACT = {
-  name: "Directmark Studio",
-  tagline: "Your direct mark online — verified, fast, and built to own.",
-  handle: "@directmarkstudio",
-  domain: "directmarkstudio.com",
-  email: "hello@directmarkstudio.com",
-  privacyEmail: "privacy@directmarkstudio.com",
-  messengerHandle: "directmarkstudio",
-  location: "Lipa City, Batangas · Serving Businesses Nationwide",
-  hours: "Mon–Sat · Replies within 24 hrs",
-};
+export const BRAND_CONTACT = STUDIO_CONFIG;
 
 export const CAFE_CATEGORIES = [
   "All Items",
@@ -48,9 +40,9 @@ export const INITIAL_CAFE_ITEMS: CafeItem[] = [
     name: "Barako Cold Brew",
     category: "Iced Espresso",
     description:
-      "18-hour slow-steeped Batangas Liberica with dark cacao, roasted almond, and crisp finish.",
+      "18-hour slow-steeped Batangas Liberica served chilled over crystal ice. Dark cacao and crisp finish.",
     price: 150,
-    image: "/assets/cafe-barako-pourover.jpg",
+    image: "/assets/cafe-cold-brew.jpg",
     available: true,
     isDrink: true,
     tag: "Local Origin",
@@ -62,7 +54,7 @@ export const INITIAL_CAFE_ITEMS: CafeItem[] = [
     description:
       "Chilled espresso topped with lightly whipped Batangas sea salt cream foam.",
     price: 175,
-    image: "/assets/cafe-spanish-latte.jpg",
+    image: "/assets/cafe-sea-salt-latte.jpg",
     available: true,
     isDrink: true,
   },
@@ -86,7 +78,7 @@ export const INITIAL_CAFE_ITEMS: CafeItem[] = [
     description:
       "Clean, floral filter cup with sweet mandarin acidity and brown sugar finish.",
     price: 160,
-    image: "/assets/cafe-barako-pourover.jpg",
+    image: "/assets/cafe-benguet-v60.jpg",
     available: false,
     isDrink: true,
     tag: "Micro-Lot",
@@ -96,11 +88,12 @@ export const INITIAL_CAFE_ITEMS: CafeItem[] = [
     name: "Ceremonial Oat Matcha",
     category: "Non-Coffee & Matcha",
     description:
-      "First-harvest Uji matcha hand-whisked over silky steamed or iced barista oat milk.",
+      "First-harvest Uji matcha hand-whisked over silky barista oat milk (included).",
     price: 185,
     image: "/assets/cafe-matcha.jpg",
     available: true,
     isDrink: true,
+    oatIncluded: true,
     featured: true,
     tag: "House Favorite",
   },
@@ -111,7 +104,7 @@ export const INITIAL_CAFE_ITEMS: CafeItem[] = [
     description:
       "Layered ceremonial matcha balanced with a single ristretto shot of house espresso.",
     price: 195,
-    image: "/assets/cafe-matcha.jpg",
+    image: "/assets/cafe-dirty-matcha.jpg",
     available: true,
     isDrink: true,
   },
@@ -135,7 +128,7 @@ export const INITIAL_CAFE_ITEMS: CafeItem[] = [
     description:
       "Laminated French-butter croissants ideal for office meetings or weekend pasalubong.",
     price: 480,
-    image: "/assets/cafe-cheesecake.jpg",
+    image: "/assets/cafe-croissant-box.jpg",
     available: true,
     isDrink: false,
     tag: "Group Tray",
@@ -245,33 +238,42 @@ export function buildInitialResortState(): ResortState {
       [addDays(12)]: ["day_tour", "cottage"],
       [addDays(14)]: ["overnight"],
     },
+    pendingBookings: {
+      [addDays(3)]: ["night_swim"],
+      [addDays(6)]: ["day_tour"],
+    },
+    verifiedPaymentAccount: {
+      label: "Official Registered Account",
+      accountName: "Casa Verde Private Villas (sample placeholder)",
+      reviewUrl: "https://www.google.com/maps/search/Casa+Verde+Lipa+City",
+    },
   };
 }
 
 export const STUDIO_SOLUTIONS = [
   {
     num: "01",
-    title: "Official Verified Presence",
+    title: "See Your Own Site Before You Pay",
     description:
-      "One authentic link for Google Maps, Instagram, and Facebook bio that protects guests from cloned or imposter pages.",
+      "Send your social link and inspect a custom mobile preview built with your real photos and packages before committing a single peso.",
   },
   {
     num: "02",
-    title: "Live Day-Tour, Night-Swim & Overnight Calendars",
+    title: "Built for Philippine Resort Operations",
     description:
-      "Guests check real dates and transparent rates instantly instead of waiting on repetitive “Available pa po?” messages.",
+      "Day-Tour (8am–5pm), Night-Swim (7pm–6am), 22-Hr Overnight, and Cottage slots — not rigid foreign hotel software.",
   },
   {
     num: "03",
-    title: "Commission-Free Repeat Bookings",
+    title: "Official Anti-Scam Trust Shield",
     description:
-      "Convert social and returning guests directly and stop losing 15%–30% to booking platforms and delivery apps.",
+      "One authentic Google Maps-linked hub with verified registered account notices and unique booking reference slips that beat fake pages.",
   },
   {
     num: "04",
-    title: "Simple Phone-First Control",
+    title: "Messenger- & Viber-Native Checkout",
     description:
-      "Block dates, update rates, or mark items sold out in seconds from your phone with no technical skills needed.",
+      "Zero guest logins, zero app downloads, and zero credit-card drop-offs. Every quote or order lands cleanly inside your inbox in one tap.",
   },
 ];
 
@@ -312,7 +314,7 @@ export const STUDIO_PRICING_TIERS = [
       "Single-purpose interactive QR menu or digital guidebook",
       "Clean official bio-link hub for social profiles",
       "Direct tap-to-call, Maps & Messenger/Viber buttons",
-      "Free .vercel.app link included (₱0/mo mandatory fee)",
+      "Free managed hosting link included (₱0/mo mandatory fee)",
     ],
   },
   {
@@ -328,7 +330,7 @@ export const STUDIO_PRICING_TIERS = [
       "1-page editorial mobile site tailored to your brand",
       "Interactive menu or room guidebook with clean typography",
       "Google Maps pin & direct Messenger/Viber CTAs",
-      "Free .vercel.app link included (₱0/mo mandatory fee)",
+      "Free managed hosting link included (₱0/mo mandatory fee)",
     ],
   },
   {
@@ -344,7 +346,7 @@ export const STUDIO_PRICING_TIERS = [
       "Live Day/Night/Overnight calendar OR direct order builder",
       "Official Verified Presence module & quote calculator",
       "Phone-friendly owner dashboard with PIN access",
-      "Messenger/Viber slip dispatch & free .vercel.app link",
+      "Messenger/Viber slip dispatch & free managed hosting",
     ],
   },
   {
@@ -365,40 +367,242 @@ export const STUDIO_PRICING_TIERS = [
   },
 ];
 
+export const SPECIALIZED_INDUSTRY_HUBS = [
+  {
+    name: "Multi-Villa Compound Hub",
+    price: "₱16,500 – ₱24,000",
+    timeline: "7–12 days",
+    desc: "Multi-unit switchers, shared calendar sync, and compound rate calculators for 2–5 villas.",
+  },
+  {
+    name: "Multi-Branch Brand Hub",
+    price: "₱14,500 – ₱22,000",
+    timeline: "7–12 days",
+    desc: "Shared brand portal with branch-level menus, hours, Maps pins, and direct order routing.",
+  },
+  {
+    name: "Events & Catering Quote Builder",
+    price: "₱6,500 – ₱12,500",
+    timeline: "5–8 days",
+    desc: "Live headcount, styling, and menu add-on estimator with instant Viber/Messenger quote slip.",
+  },
+  {
+    name: "Sports Court & Open-Play Hub",
+    price: "₱5,500 – ₱9,500",
+    timeline: "5–7 days",
+    desc: "Pickleball, badminton, basketball, and turf slot booking by court and hour.",
+  },
+  {
+    name: "Car Rental & Van-for-Hire Estimator",
+    price: "₱5,500 – ₱8,500",
+    timeline: "5–7 days",
+    desc: "NAIA transfers, bridal cars, and tour van route selection with clear distance rates.",
+  },
+  {
+    name: "Verified Real Estate Broker Hub",
+    price: "₱4,999 – ₱8,500",
+    timeline: "5–7 days",
+    desc: "Official PRC/DHSUD verification badge, property cards, and live loan amortization calculator.",
+  },
+  {
+    name: "Clinic, Salon, Pet & Fitness Hubs",
+    price: "₱4,999 – ₱7,500",
+    timeline: "4–6 days",
+    desc: "Service selector, staff assignment, and slot request hub with simple phone controls.",
+  },
+  {
+    name: "Home-Service & Auto Detailing Hub",
+    price: "₱3,499 – ₱6,500",
+    timeline: "3–5 days",
+    desc: "Transparent service tiers, vehicle/area size pickers, and address dispatch confirmation.",
+  },
+  {
+    name: "Home Food & Custom Cake Pre-Order",
+    price: "₱2,499 – ₱5,500",
+    timeline: "3–5 days",
+    desc: "Flavor pickers, dedication text, pickup slot manager, and daily batch caps.",
+  },
+  {
+    name: "Digital Event RSVP Micro-Site",
+    price: "₱1,999 – ₱3,499",
+    timeline: "2–4 days",
+    desc: "Mobile wedding/debut invitation, entourage schedule, RSVP tracker, and Google Maps pin.",
+  },
+  {
+    name: "Official Branded Link-in-Bio Hub",
+    price: "₱999 – ₱1,499",
+    timeline: "48 hrs",
+    desc: "Fast, custom-branded replacement for third-party bio links with verified direct channels.",
+  },
+];
+
+export const OPTIONAL_ADDONS = [
+  {
+    name: "Print QR, Acrylic & NFC Smart Standees",
+    price: "₱500 – ₱2,499",
+    note: "Design ₱500 · Acrylic Kit (2–3 pcs) ₱1,200–₱1,800 · NFC Tap Standee ₱1,499–₱2,499",
+  },
+  {
+    name: "Anti-Scam GBP & Bio Lockdown",
+    price: "₱999 – ₱1,499",
+    note: "₱1,499 standalone · ₱999 add-on with any build",
+  },
+  {
+    name: "Google Review Velocity Pack",
+    price: "₱1,499",
+    note: "One-time setup or included as a Growth Care perk",
+  },
+  {
+    name: "Custom Domain & DNS Setup",
+    price: "₱400",
+    note: "One-time configuration (domain registration billed at cost on Tiers 1–2)",
+  },
+  {
+    name: "Seasonal Promo Refresh Sprint",
+    price: "₱999 – ₱1,500",
+    note: "One-off banner, holiday rate & photo refresh for non-retainer clients",
+  },
+];
+
+export const DEMO_SHELF_PROTOTYPES = [
+  {
+    category: "Sports & Recreation",
+    title: "Sports Court & Open-Play Hub",
+    price: "₱5,500 – ₱9,500",
+    desc: "Court-by-court hourly calendar for pickleball, badminton, and turf clubs.",
+  },
+  {
+    category: "Transport",
+    title: "Car & Van Rental Estimator",
+    price: "₱5,500 – ₱8,500",
+    desc: "NAIA transfer, bridal car, and tour van route calculator with direct booking slips.",
+  },
+  {
+    category: "Home Bakery",
+    title: "Custom Cake Pre-Order Hub",
+    price: "₱2,499 – ₱5,500",
+    desc: "Flavor picker, dedication notes, pickup windows, and daily batch caps.",
+  },
+  {
+    category: "Celebrations",
+    title: "Events & Catering Quote Builder",
+    price: "₱6,500 – ₱12,500",
+    desc: "Instant headcount, menu tier, and styling estimate sent straight to Viber.",
+  },
+  {
+    category: "Invitations",
+    title: "Digital Event RSVP Micro-Site",
+    price: "₱1,999 – ₱3,499",
+    desc: "Editorial mobile invite with schedule, attire guide, RSVP, and Maps pin.",
+  },
+];
+
 export const FOUNDING_PARTNER_SLOTS = [
   {
     slot: "01 / 03 Available",
     focus: "Private Resort · Lipa / Tagaytay",
-    perk: "Priority turnaround + featured case study slot",
+    rate: "₱6,500 Founding Partner Rate",
+    perk: "Reg. ₱8,500 Direct Booking Hub + Free Featured /verified Listing",
   },
   {
     slot: "02 / 03 Available",
     focus: "Staycation / Villa",
-    perk: "Priority turnaround + featured case study slot",
+    rate: "₱6,500 Founding Partner Rate",
+    perk: "Reg. ₱8,500 Direct Booking Hub + Free Featured /verified Listing",
   },
   {
     slot: "03 / 03 Available",
     focus: "Cafe / Hospitality Venue",
-    perk: "Priority turnaround + featured case study slot",
+    rate: "₱6,500 Founding Partner Rate",
+    perk: "Reg. ₱8,500 Direct Booking Hub + Free Featured /verified Listing",
+  },
+];
+
+export interface VerifiedDirectoryItem {
+  id: string;
+  name: string;
+  city: "Lipa City" | "Tagaytay" | "Laiya" | "Pansol / Los Baños" | "Santo Tomas";
+  category: "Resorts & Villas" | "Cafes & Food" | "Sports Courts" | "Rentals & Services";
+  status: "Concept Showcase" | "Founding Slot Open";
+  summary: string;
+  href: string;
+  ctaLabel: string;
+}
+
+export const VERIFIED_DIRECTORY_LISTINGS: VerifiedDirectoryItem[] = [
+  {
+    id: "casa-verde-lipa",
+    name: "Casa Verde Private Villa",
+    city: "Lipa City",
+    category: "Resorts & Villas",
+    status: "Concept Showcase",
+    summary:
+      "Day-Tour, Night-Swim, 22-Hr Overnight & Cottage calendar with Official Verified Booking Hub and Wi-Fi room guidebook.",
+    href: "/demo/resort",
+    ctaLabel: "Visit Official Demo Site",
+  },
+  {
+    id: "kape-lipa-roastery",
+    name: "Kape Lipa Roastery",
+    city: "Lipa City",
+    category: "Cafes & Food",
+    status: "Concept Showcase",
+    summary:
+      "Commission-free mobile QR menu with live availability, drink customizer, and digital loyalty stamp card.",
+    href: "/demo/cafe",
+    ctaLabel: "Visit Official Demo Site",
+  },
+  {
+    id: "slot-01",
+    name: "Founding Partner Slot 01 / 03",
+    city: "Tagaytay",
+    category: "Resorts & Villas",
+    status: "Founding Slot Open",
+    summary:
+      "₱6,500 Founding Partner Rate (Reg. ₱8,500 Direct Booking Hub) + Free Featured /verified Listing & priority turnaround.",
+    href: "/#contact",
+    ctaLabel: "Claim Founding Slot",
+  },
+  {
+    id: "slot-02",
+    name: "Founding Partner Slot 02 / 03",
+    city: "Laiya",
+    category: "Resorts & Villas",
+    status: "Founding Slot Open",
+    summary:
+      "₱6,500 Founding Partner Rate (Reg. ₱8,500 Direct Booking Hub) + Free Featured /verified Listing & priority turnaround.",
+    href: "/#contact",
+    ctaLabel: "Claim Founding Slot",
+  },
+  {
+    id: "slot-03",
+    name: "Founding Partner Slot 03 / 03",
+    city: "Santo Tomas",
+    category: "Cafes & Food",
+    status: "Founding Slot Open",
+    summary:
+      "₱6,500 Founding Partner Rate (Reg. ₱8,500 Direct Booking Hub) + Free Featured /verified Listing & priority turnaround.",
+    href: "/#contact",
+    ctaLabel: "Claim Founding Slot",
   },
 ];
 
 export const STUDIO_FAQS = [
   {
     q: "Are there mandatory monthly fees?",
-    a: "No. Every package is a transparent one-time build with a free .vercel.app link and self-serve owner controls at ₱0/mo mandatory cost. Optional Starter Care (₱399/mo) and Growth Care (₱799/mo) plans are strictly opt-in with zero lock-in.",
+    a: "No. Every package is a transparent one-time build with a free managed hosting link and self-serve owner controls at ₱0/mo mandatory cost. Optional Starter Care (₱399/mo · ₱1,077/qtr) and Growth Care (₱799/mo · ₱2,157/qtr) plans are strictly opt-in with zero lock-in.",
   },
   {
     q: "Can I update rates, dates, or sold-out items from my phone?",
-    a: "Yes. Booking and ordering systems include a clean, PIN-protected owner dashboard designed for smartphones so you can block dates, adjust rates, or mark items sold out in seconds.",
+    a: "Yes. Booking and ordering systems include a clean, PIN-protected owner dashboard designed for smartphones so you can hold/block dates, adjust rates, or mark items sold out in seconds.",
   },
   {
     q: "Do I need a .com or .ph domain right away?",
-    a: "Not at all. Every package launches with a fast, free .vercel.app link. When you are ready for a custom domain, .com registration (Year 1) is included in Full Digital Flagship, while .com on lower tiers and all .ph domains are billed strictly at cost.",
+    a: "Not at all. Every package launches with a fast, free managed hosting link. When you are ready for a custom domain, .com registration (Year 1) is included in Full Digital Flagship, while .com on lower tiers and all .ph domains are billed strictly at cost.",
   },
   {
     q: "How does this protect my guests from fake Facebook pages?",
-    a: "Your official website gives guests one authentic, verified destination linked from your Google Maps and social bios — showing locked official booking contact details, reference slips, and clear verification notices before they ever send a reservation.",
+    a: "Your official website gives guests one authentic, verified destination linked from Google Maps, your social bios, and the Directmark Verified Directory (/verified) — displaying locked official account names and unique reference slips before they send any reservation.",
   },
   {
     q: "Do my guests need to create an account or download an app?",
@@ -406,7 +610,7 @@ export const STUDIO_FAQS = [
   },
   {
     q: "What happens after I submit a preview request?",
-    a: "We review your Facebook, Instagram, or listing link and prepare a tailored mobile preview using your real photos and packages within 24–48 hours — before you commit to the full build.",
+    a: "We review your Facebook, Instagram, or listing link and prepare a tailored mobile preview using your real photos and packages within 24–48 hours — before you spend a single peso.",
   },
 ];
 

@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { ArrowLeft, FileText } from "lucide-react";
 import { DirectmarkLogo } from "@/components/ui/DirectmarkLogo";
-import { BRAND_CONTACT } from "@/lib/mockData";
+import { STUDIO_CONFIG } from "@/src/config/studio";
 
 export const metadata: Metadata = {
   title: "Terms of Service & Disclaimers — Directmark Studio",
@@ -38,7 +38,7 @@ export default function TermsPage() {
             Terms of Service &amp; Disclaimers
           </h1>
           <p className="mt-2 font-mono text-xs text-[#525252]">
-            Effective Date: December 30, 2026 · {BRAND_CONTACT.domain}
+            Effective Date: December 30, 2026 · {STUDIO_CONFIG.shortLocation}
           </p>
         </div>
 
@@ -107,10 +107,10 @@ export default function TermsPage() {
             <p className="mt-2">
               These Terms are governed by the laws of the <strong className="text-[#0D0E0D]">Republic of the Philippines</strong>. Questions may be directed to{" "}
               <a
-                href={`mailto:${BRAND_CONTACT.email}`}
+                href={`mailto:${STUDIO_CONFIG.email}`}
                 className="font-semibold text-[#15803D] underline underline-offset-2"
               >
-                {BRAND_CONTACT.email}
+                {STUDIO_CONFIG.email}
               </a>
               .
             </p>

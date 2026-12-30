@@ -35,7 +35,11 @@ export function ResortDemoApp() {
   const [viewYear, setViewYear] = useState(defaultDate.getFullYear());
   const [viewMonth, setViewMonth] = useState(defaultDate.getMonth());
   const [selectedDateKey, setSelectedDateKey] = useState(() =>
-    toDateKey(defaultDate.getFullYear(), defaultDate.getMonth(), defaultDate.getDate())
+    toDateKey(
+      defaultDate.getFullYear(),
+      defaultDate.getMonth(),
+      defaultDate.getDate()
+    )
   );
   const [selectedSlotId, setSelectedSlotId] = useState<ResortSlotType>("day_tour");
   const [guests, setGuests] = useState(12);
@@ -57,7 +61,11 @@ export function ResortDemoApp() {
   }, []);
 
   const bookedSlotsForDate = resortState.bookings[selectedDateKey] ?? [];
+  const pendingSlotsForDate = (
+    resortState.pendingBookings?.[selectedDateKey] ?? []
+  ).filter((s) => !bookedSlotsForDate.includes(s));
   const selectedSlotBooked = bookedSlotsForDate.includes(selectedSlotId);
+  const selectedSlotPending = pendingSlotsForDate.includes(selectedSlotId);
 
   const activeSlot =
     RESORT_SLOTS.find((s) => s.id === selectedSlotId) ?? RESORT_SLOTS[0];
@@ -105,7 +113,7 @@ export function ResortDemoApp() {
   };
 
   return (
-    <div className="min-h-screen bg-white pb-28">
+    <div className="min-h-screen bg-white pb-28 lg:pb-12">
       <DemoBanner
         demoName="Casa Verde Private Villa"
         customerHref="/demo/resort"
@@ -120,7 +128,7 @@ export function ResortDemoApp() {
             <div className="aspect-[16/10] overflow-hidden rounded-2xl border border-[#E5E5E3] bg-white sm:col-span-8 sm:aspect-auto sm:h-full">
               <img
                 src="/assets/resort-pool-hero.jpg"
-                alt="Casa Verde Private Hot Spring Pool and Villa"
+                alt="Casa Verde Private Villa pool and terrace"
                 className="h-full w-full object-cover"
               />
             </div>
@@ -128,14 +136,14 @@ export function ResortDemoApp() {
               <div className="aspect-[4/3] overflow-hidden rounded-2xl border border-[#E5E5E3] bg-white sm:aspect-auto sm:h-full">
                 <img
                   src="/assets/resort-villa-interior.jpg"
-                  alt="Casa Verde minimalist tropical villa bedroom"
+                  alt="Casa Verde Private Villa bedroom suite"
                   className="h-full w-full object-cover"
                 />
               </div>
               <div className="aspect-[4/3] overflow-hidden rounded-2xl border border-[#E5E5E3] bg-white sm:aspect-auto sm:h-full">
                 <img
                   src="/assets/resort-cabana-cottage.jpg"
-                  alt="Casa Verde open-air dining gazebo and cottage"
+                  alt="Casa Verde Private Villa open-air dining gazebo"
                   className="h-full w-full object-cover"
                 />
               </div>
@@ -144,15 +152,15 @@ export function ResortDemoApp() {
 
           <div className="mt-6 flex flex-col justify-between gap-4 md:flex-row md:items-end">
             <div>
-              <div className="mb-2.5 inline-flex items-center gap-1.5 rounded-full border border-[#15803D]/25 bg-white px-3 py-1 text-[11px] font-bold uppercase tracking-wider text-[#15803D]">
+              <div className="mb-2.5 inline-flex items-center gap-1.5 rounded-full border border-[#15803D]/25 bg-white px-3 py-1 font-mono text-[10px] font-bold uppercase tracking-wider text-[#15803D]">
                 <ShieldCheck className="h-3.5 w-3.5" />
                 <span>Official Verified Direct Hub</span>
               </div>
               <h1 className="font-display text-3xl font-extrabold tracking-tight text-[#0D0E0D] sm:text-4xl">
-                Casa Verde Private Pool &amp; Villa
+                Casa Verde Private Villa
               </h1>
               <p className="mt-1.5 flex items-center gap-1.5 text-sm font-medium text-[#525252]">
-                <MapPin className="h-4 w-4 text-[#0D0E0D]" />
+                <MapPin className="h-4 w-4 text-[#15803D]" />
                 Brgy. Dagatan, Lipa, Batangas · 15 mins from STAR Tollway
               </p>
             </div>
@@ -183,7 +191,7 @@ export function ResortDemoApp() {
           <button
             type="button"
             onClick={() => setActiveTab("book")}
-            className={`inline-flex h-11 flex-1 items-center justify-center gap-2 rounded-lg border text-xs font-semibold transition-colors sm:flex-none sm:px-5 sm:text-sm ${
+            className={`inline-flex h-11 flex-1 items-center justify-center gap-2 rounded-full border text-xs font-semibold transition-colors sm:flex-none sm:px-5 sm:text-sm ${
               activeTab === "book"
                 ? "border-[#15803D] bg-[#15803D] text-white"
                 : "border-[#E5E5E3] bg-[#F9F9F8] text-[#525252] hover:text-[#0D0E0D]"
@@ -195,7 +203,7 @@ export function ResortDemoApp() {
           <button
             type="button"
             onClick={() => setActiveTab("guide")}
-            className={`inline-flex h-11 flex-1 items-center justify-center gap-1.5 whitespace-nowrap rounded-lg border px-3 text-xs font-semibold transition-colors sm:flex-none sm:gap-2 sm:px-5 sm:text-sm ${
+            className={`inline-flex h-11 flex-1 items-center justify-center gap-1.5 whitespace-nowrap rounded-full border px-3 text-xs font-semibold transition-colors sm:flex-none sm:gap-2 sm:px-5 sm:text-sm ${
               activeTab === "guide"
                 ? "border-[#15803D] bg-[#15803D] text-white"
                 : "border-[#E5E5E3] bg-[#F9F9F8] text-[#525252] hover:text-[#0D0E0D]"
@@ -214,24 +222,23 @@ export function ResortDemoApp() {
           <GuestGuidebookTab onNotify={(msg) => setToast(msg)} />
         ) : (
           <div className="grid grid-cols-1 gap-6 lg:grid-cols-12">
-            {/* Left Column: Calendar & Slot Selector */}
             <div className="space-y-6 lg:col-span-7">
               <SlotCalendar
                 year={viewYear}
                 monthIndex={viewMonth}
                 selectedDateKey={selectedDateKey}
                 bookings={resortState.bookings}
+                pendingBookings={resortState.pendingBookings}
                 onSelectDate={handleSelectDate}
                 onPrevMonth={handlePrevMonth}
                 onNextMonth={handleNextMonth}
                 mode="guest"
               />
 
-              {/* 4-Slot Selector */}
-              <div className="rounded-xl border border-[#E5E5E3] bg-[#F9F9F8] p-4 sm:p-5">
+              <div className="rounded-2xl border border-[#E5E5E3] bg-[#F9F9F8] p-4 sm:p-5">
                 <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
                   <div>
-                    <p className="text-[11px] font-bold uppercase tracking-wider text-[#15803D]">
+                    <p className="font-mono text-[10px] font-semibold uppercase tracking-wider text-[#15803D]">
                       Step 2 · Choose Slot
                     </p>
                     <h3 className="font-display text-base font-bold text-[#0D0E0D]">
@@ -240,12 +247,16 @@ export function ResortDemoApp() {
                   </div>
                   <span className="text-xs font-medium text-[#525252]">
                     {4 - bookedSlotsForDate.length} of 4 slots open
+                    {pendingSlotsForDate.length > 0
+                      ? ` (${pendingSlotsForDate.length} on hold)`
+                      : ""}
                   </span>
                 </div>
 
                 <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2">
                   {RESORT_SLOTS.map((slot) => {
                     const isBooked = bookedSlotsForDate.includes(slot.id);
+                    const isPending = pendingSlotsForDate.includes(slot.id);
                     const isSelected = selectedSlotId === slot.id && !isBooked;
                     const rate = resortState.rates[slot.id];
 
@@ -259,8 +270,12 @@ export function ResortDemoApp() {
                           isBooked
                             ? "cursor-not-allowed border-[#E5E5E3] bg-white opacity-60"
                             : isSelected
-                              ? "border-[#15803D] bg-white ring-1 ring-[#15803D]/25"
-                              : "border-[#E5E5E3] bg-white hover:border-[#15803D]"
+                              ? isPending
+                                ? "border-[#D97706] bg-[#FFFBEB] ring-1 ring-[#D97706]/25"
+                                : "border-[#15803D] bg-white ring-1 ring-[#15803D]/25"
+                              : isPending
+                                ? "border-[#D97706]/40 bg-[#FFFBEB]/60 hover:border-[#D97706]"
+                                : "border-[#E5E5E3] bg-white hover:border-[#15803D]"
                         }`}
                       >
                         <div>
@@ -269,27 +284,37 @@ export function ResortDemoApp() {
                               {slot.label}
                             </span>
                             <span
-                              className={`rounded-full px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider ${
+                              className={`rounded-full px-2 py-0.5 font-mono text-[10px] font-bold uppercase tracking-wider ${
                                 isBooked
-                                  ? "bg-[#0D0E0D]/10 text-[#0D0E0D]"
-                                  : isSelected
-                                    ? "bg-[#15803D] text-white"
-                                    : "bg-[#15803D]/10 text-[#15803D]"
+                                  ? "bg-[#FEF2F2] text-[#DC2626]"
+                                  : isPending
+                                    ? "bg-[#FEF3C7] text-[#B45309]"
+                                    : isSelected
+                                      ? "bg-[#15803D] text-white"
+                                      : "bg-[#F0FDF4] text-[#15803D]"
                               }`}
                             >
-                              {isBooked ? "Booked" : isSelected ? "Selected" : "Open"}
+                              {isBooked
+                                ? "Booked"
+                                : isPending
+                                  ? "On Hold"
+                                  : isSelected
+                                    ? "Selected"
+                                    : "Open"}
                             </span>
                           </div>
                           <p className="mt-1 text-[11px] font-semibold text-[#525252]">
                             {slot.hours}
                           </p>
                           <p className="mt-1.5 text-[11px] leading-snug text-[#6B7280]">
-                            {slot.description}
+                            {isPending
+                              ? "Temporarily on hold awaiting deposit — inquire to join waitlist."
+                              : slot.description}
                           </p>
                         </div>
 
                         <div className="mt-3 flex items-baseline justify-between border-t border-[#E5E5E3] pt-2.5">
-                          <span className="font-display text-base font-extrabold text-[#0D0E0D]">
+                          <span className="font-mono text-base font-extrabold text-[#0D0E0D]">
                             {formatPHP(rate)}
                           </span>
                           <span className="text-[10px] text-[#525252]">
@@ -303,18 +328,16 @@ export function ResortDemoApp() {
               </div>
             </div>
 
-            {/* Right Column: Live Quote & Deposit Calculator */}
             <div className="space-y-4 lg:col-span-5">
-              <div className="rounded-xl border border-[#E5E5E3] bg-white p-5 sm:p-6">
-                <p className="text-[11px] font-bold uppercase tracking-wider text-[#0D0E0D]">
+              <div className="rounded-2xl border border-[#E5E5E3] bg-white p-5 sm:p-6">
+                <p className="font-mono text-[10px] font-semibold uppercase tracking-wider text-[#15803D]">
                   Step 3 · Instant Quote &amp; Deposit
                 </p>
                 <h3 className="mt-0.5 font-display text-xl font-bold text-[#0D0E0D]">
                   Direct Rate Calculator
                 </h3>
 
-                {/* Guest Counter */}
-                <div className="mt-5 flex items-center justify-between rounded-lg border border-[#E5E5E3] bg-[#F9F9F8] p-3.5">
+                <div className="mt-5 flex items-center justify-between rounded-xl border border-[#E5E5E3] bg-[#F9F9F8] p-3.5">
                   <div className="flex items-center gap-2.5">
                     <Users className="h-4 w-4 text-[#15803D]" />
                     <div>
@@ -336,7 +359,7 @@ export function ResortDemoApp() {
                     >
                       <Minus className="h-4 w-4" />
                     </button>
-                    <span className="w-7 text-center text-sm font-bold">
+                    <span className="w-7 text-center font-mono text-sm font-bold">
                       {guests}
                     </span>
                     <button
@@ -350,7 +373,6 @@ export function ResortDemoApp() {
                   </div>
                 </div>
 
-                {/* Add-ons */}
                 <div className="mt-5">
                   <p className="mb-2 text-xs font-bold uppercase tracking-wider text-[#0D0E0D]">
                     Optional Add-ons
@@ -363,9 +385,9 @@ export function ResortDemoApp() {
                           key={addon.id}
                           type="button"
                           onClick={() => toggleAddOn(addon.id)}
-                          className={`flex min-h-[54px] w-full items-center justify-between gap-3 rounded-lg border px-3.5 py-2.5 text-left transition-colors ${
+                          className={`flex min-h-[54px] w-full items-center justify-between gap-3 rounded-xl border px-3.5 py-2.5 text-left transition-colors ${
                             active
-                              ? "border-[#15803D] bg-[#15803D]/5"
+                              ? "border-[#15803D] bg-[#F0FDF4]"
                               : "border-[#E5E5E3] bg-[#F9F9F8] hover:bg-white"
                           }`}
                         >
@@ -388,7 +410,7 @@ export function ResortDemoApp() {
                               </span>
                             </div>
                           </div>
-                          <span className="shrink-0 text-xs font-bold text-[#0D0E0D]">
+                          <span className="shrink-0 font-mono text-xs font-bold text-[#0D0E0D]">
                             +{formatPHP(addon.price)}
                           </span>
                         </button>
@@ -397,11 +419,10 @@ export function ResortDemoApp() {
                   </div>
                 </div>
 
-                {/* Breakdown */}
                 <div className="mt-5 space-y-2 border-t border-[#E5E5E3] pt-4 text-sm">
                   <div className="flex justify-between">
                     <span className="text-[#525252]">{activeSlot.label}</span>
-                    <span className="font-semibold text-[#0D0E0D]">
+                    <span className="font-mono font-semibold text-[#0D0E0D]">
                       {formatPHP(baseRate)}
                     </span>
                   </div>
@@ -409,23 +430,23 @@ export function ResortDemoApp() {
                     <span className="text-[#525252]">
                       Extra Guests ({extraPaxCount} pax)
                     </span>
-                    <span className="font-semibold text-[#0D0E0D]">
+                    <span className="font-mono font-semibold text-[#0D0E0D]">
                       {formatPHP(extraPaxFee)}
                     </span>
                   </div>
                   <div className="flex justify-between">
                     <span className="text-[#525252]">Selected Add-ons</span>
-                    <span className="font-semibold text-[#0D0E0D]">
+                    <span className="font-mono font-semibold text-[#0D0E0D]">
                       {formatPHP(addOnsTotal)}
                     </span>
                   </div>
                   <div className="flex justify-between border-t border-[#E5E5E3] pt-3 text-base font-extrabold text-[#0D0E0D]">
                     <span>Total Rental Fee</span>
-                    <span>{formatPHP(totalAmount)}</span>
+                    <span className="font-mono">{formatPHP(totalAmount)}</span>
                   </div>
-                  <div className="flex justify-between rounded-lg border border-[#15803D]/25 bg-[#15803D]/5 px-3 py-2.5 text-sm font-bold text-[#15803D]">
+                  <div className="flex justify-between rounded-xl border border-[#15803D]/25 bg-[#F0FDF4] px-3 py-2.5 text-sm font-bold text-[#15803D]">
                     <span>50% Deposit to Reserve</span>
-                    <span>{formatPHP(downpayment)}</span>
+                    <span className="font-mono">{formatPHP(downpayment)}</span>
                   </div>
                 </div>
 
@@ -433,22 +454,26 @@ export function ResortDemoApp() {
                   type="button"
                   disabled={selectedSlotBooked}
                   onClick={() => setSlipOpen(true)}
-                  className={`mt-5 flex h-12 w-full items-center justify-center gap-2 rounded-lg text-sm font-semibold transition-colors ${
+                  className={`mt-5 flex h-12 w-full items-center justify-center gap-2 rounded-full text-sm font-semibold transition-colors ${
                     selectedSlotBooked
-                      ? "cursor-not-allowed bg-[#E5E5E3] text-[#6B7280]"
-                      : "bg-[#15803D] text-white hover:bg-[#166534]"
+                      ? "cursor-not-allowed bg-[#E5E5E3] text-[#525252]"
+                      : selectedSlotPending
+                        ? "bg-[#D97706] text-white hover:bg-[#B45309]"
+                        : "bg-[#15803D] text-white hover:bg-[#166534]"
                   }`}
                 >
                   <ShieldCheck className="h-4 w-4" />
                   <span>
                     {selectedSlotBooked
                       ? "All Slots Booked on This Date"
-                      : "Get Verified Booking Slip"}
+                      : selectedSlotPending
+                        ? "Inquire / Waitlist This Slot"
+                        : "Get Verified Booking Slip"}
                   </span>
                 </button>
 
                 <p className="mt-3 text-center text-[11px] leading-relaxed text-[#525252]">
-                  Direct pricing with no platform service fees. Verified payout accounts lock inside your official reference slip before you pay.
+                  Direct pricing with no platform service fees. Verified account name locks inside your official slip before you send a deposit.
                 </p>
               </div>
             </div>
@@ -456,16 +481,16 @@ export function ResortDemoApp() {
         )}
       </main>
 
-      {/* Sticky Bottom Booking Bar */}
-      <div className="fixed inset-x-0 bottom-0 z-30 border-t border-[#E5E5E3] bg-white/95 px-4 py-3 backdrop-blur-sm">
+      {/* Sticky Bottom Booking Bar — Mobile/Tablet only (hidden on desktop) */}
+      <div className="fixed inset-x-0 bottom-0 z-30 border-t border-[#E5E5E3] bg-white/95 px-4 py-3 backdrop-blur-sm lg:hidden">
         <div className="mx-auto flex max-w-6xl items-center justify-between gap-3">
           <div className="min-w-0">
-            <p className="truncate text-[11px] font-semibold uppercase tracking-wider text-[#525252]">
+            <p className="truncate font-mono text-[10px] font-semibold uppercase tracking-wider text-[#525252]">
               {formatDisplayDate(selectedDateKey)} · {activeSlot.shortLabel}
             </p>
-            <p className="font-display text-base font-extrabold leading-tight text-[#0D0E0D] sm:text-lg">
+            <p className="font-mono text-base font-extrabold leading-tight text-[#0D0E0D]">
               {formatPHP(downpayment)}{" "}
-              <span className="text-xs font-medium text-[#525252]">
+              <span className="font-sans text-xs font-medium text-[#525252]">
                 50% deposit
               </span>
             </p>
@@ -474,9 +499,9 @@ export function ResortDemoApp() {
             type="button"
             disabled={selectedSlotBooked}
             onClick={() => setSlipOpen(true)}
-            className={`inline-flex h-12 shrink-0 items-center justify-center gap-2 rounded-lg px-4 text-xs font-semibold sm:px-5 sm:text-sm ${
+            className={`inline-flex h-12 shrink-0 items-center justify-center gap-2 rounded-full px-5 text-xs font-semibold ${
               selectedSlotBooked
-                ? "bg-[#E5E5E3] text-[#6B7280]"
+                ? "bg-[#E5E5E3] text-[#525252]"
                 : "bg-[#15803D] text-white hover:bg-[#166534]"
             }`}
           >
@@ -497,6 +522,7 @@ export function ResortDemoApp() {
         selectedAddOns={selectedAddOns}
         totalAmount={totalAmount}
         downpayment={downpayment}
+        verifiedPaymentAccount={resortState.verifiedPaymentAccount}
         onClose={() => setSlipOpen(false)}
         onNotify={(msg) => setToast(msg)}
       />

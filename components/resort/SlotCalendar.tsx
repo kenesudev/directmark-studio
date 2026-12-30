@@ -10,6 +10,7 @@ interface SlotCalendarProps {
   monthIndex: number;
   selectedDateKey: string;
   bookings: ResortBookingsMap;
+  pendingBookings?: ResortBookingsMap;
   onSelectDate: (dateKey: string) => void;
   onPrevMonth: () => void;
   onNextMonth: () => void;
@@ -17,12 +18,14 @@ interface SlotCalendarProps {
 }
 
 const WEEKDAYS = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
+const SLOT_ORDER = ["day_tour", "night_swim", "overnight", "cottage"] as const;
 
 export function SlotCalendar({
   year,
   monthIndex,
   selectedDateKey,
   bookings,
+  pendingBookings = {},
   onSelectDate,
   onPrevMonth,
   onNextMonth,
@@ -45,7 +48,7 @@ export function SlotCalendar({
   for (let d = 1; d <= daysInMonth; d++) cells.push(d);
 
   return (
-    <div className="rounded-xl border border-[#E5E5E3] bg-white p-4 sm:p-5">
+    <div className="rounded-2xl border border-[#E5E5E3] bg-white p-4 sm:p-5">
       <div className="mb-4 flex items-center justify-between">
         <div>
           <h3 className="font-display text-base font-bold text-[#0D0E0D] sm:text-lg">
@@ -53,7 +56,7 @@ export function SlotCalendar({
           </h3>
           <p className="text-[11px] text-[#525252]">
             {mode === "admin"
-              ? "Tap any date to toggle Day / Night / 22-Hr / Cottage slots"
+              ? "Tap any date to set Open / On Hold / Booked per slot"
               : "Tap a date to inspect open slots & rates"}
           </p>
         </div>
@@ -78,8 +81,7 @@ export function SlotCalendar({
         </div>
       </div>
 
-      {/* Weekday headers */}
-      <div className="mb-1.5 grid grid-cols-7 gap-1 text-center text-[10px] font-bold uppercase tracking-wider text-[#6B7280]">
+      <div className="mb-1.5 grid grid-cols-7 gap-1 text-center font-mono text-[10px] font-semibold uppercase tracking-wider text-[#525252]">
         {WEEKDAYS.map((wd) => (
           <div key={wd} className="py-1">
             {wd}
@@ -87,7 +89,6 @@ export function SlotCalendar({
         ))}
       </div>
 
-      {/* Days Grid */}
       <div className="grid grid-cols-7 gap-1.5">
         {cells.map((day, idx) => {
           if (day === null) {
@@ -96,11 +97,14 @@ export function SlotCalendar({
 
           const key = toDateKey(year, monthIndex, day);
           const bookedSlots = bookings[key] ?? [];
+          const pendingSlots = (pendingBookings[key] ?? []).filter(
+            (s) => !bookedSlots.includes(s)
+          );
           const isSelected = key === selectedDateKey;
           const isToday = key === todayKey;
           const isPast = mode === "guest" && key < todayKey;
           const isFullyBooked = bookedSlots.length >= 4;
-          const hasSomeBooked = bookedSlots.length > 0 && bookedSlots.length < 4;
+          const hasPending = pendingSlots.length > 0;
 
           return (
             <button
@@ -108,39 +112,48 @@ export function SlotCalendar({
               type="button"
               disabled={isPast}
               onClick={() => onSelectDate(key)}
-              className={`relative flex h-12 flex-col items-center justify-center rounded-lg border text-xs font-semibold transition-all sm:h-14 ${
+              className={`relative flex h-12 flex-col items-center justify-center rounded-xl border text-xs font-semibold transition-all sm:h-14 ${
                 isSelected
                   ? "border-[#15803D] bg-[#15803D] text-white"
                   : isPast
                     ? "cursor-not-allowed border-[#F3F4F6] bg-[#F9F9F8] text-[#D1D5DB]"
                     : isFullyBooked
-                      ? "border-[#0D0E0D]/30 bg-[#0D0E0D]/5 text-[#0D0E0D] hover:border-[#0D0E0D]"
-                      : hasSomeBooked
-                        ? "border-[#E5E5E3] bg-[#F9F9F8] text-[#0D0E0D] hover:border-[#15803D]"
+                      ? "border-[#DC2626]/25 bg-[#FEF2F2] text-[#DC2626] hover:border-[#DC2626]"
+                      : hasPending
+                        ? "border-[#D97706]/35 bg-[#FFFBEB] text-[#0D0E0D] hover:border-[#D97706]"
                         : "border-[#E5E5E3] bg-white text-[#0D0E0D] hover:border-[#15803D]"
               }`}
             >
-              <span className={isToday && !isSelected ? "underline decoration-[#15803D] decoration-2 underline-offset-2" : ""}>
+              <span
+                className={
+                  isToday && !isSelected
+                    ? "underline decoration-[#15803D] decoration-2 underline-offset-2"
+                    : ""
+                }
+              >
                 {day}
               </span>
 
-              {/* Availability Dots */}
               {!isPast && (
                 <div className="mt-1 flex items-center gap-0.5">
-                  {[0, 1, 2, 3].map((dotIdx) => {
-                    const slotTaken = dotIdx < bookedSlots.length;
+                  {SLOT_ORDER.map((slotId) => {
+                    const isBooked = bookedSlots.includes(slotId);
+                    const isPending = pendingSlots.includes(slotId);
+                    const dotColor = isSelected
+                      ? isBooked
+                        ? "bg-white/35"
+                        : isPending
+                          ? "bg-[#FCD34D]"
+                          : "bg-white"
+                      : isBooked
+                        ? "bg-[#DC2626]"
+                        : isPending
+                          ? "bg-[#D97706]"
+                          : "bg-[#15803D]";
                     return (
                       <span
-                        key={dotIdx}
-                        className={`h-1 w-1 rounded-full ${
-                          isSelected
-                            ? slotTaken
-                              ? "bg-white/40"
-                              : "bg-white"
-                            : slotTaken
-                              ? "bg-[#0D0E0D]"
-                              : "bg-[#15803D]"
-                        }`}
+                        key={slotId}
+                        className={`h-1.5 w-1.5 rounded-full ${dotColor}`}
                       />
                     );
                   })}
@@ -151,17 +164,20 @@ export function SlotCalendar({
         })}
       </div>
 
-      {/* Legend */}
       <div className="mt-4 flex flex-wrap items-center gap-x-4 gap-y-1.5 border-t border-[#E5E5E3] pt-3 text-[11px] font-medium text-[#525252]">
         <span className="inline-flex items-center gap-1.5">
           <span className="h-2 w-2 rounded-full bg-[#15803D]" />
-          Open Slot
+          Open
         </span>
         <span className="inline-flex items-center gap-1.5">
-          <span className="h-2 w-2 rounded-full bg-[#0D0E0D]" />
-          Booked Slot
+          <span className="h-2 w-2 rounded-full bg-[#D97706]" />
+          Pending / On Hold
         </span>
-        <span className="text-[10px] text-[#6B7280]">
+        <span className="inline-flex items-center gap-1.5">
+          <span className="h-2 w-2 rounded-full bg-[#DC2626]" />
+          Booked
+        </span>
+        <span className="text-[10px] text-[#737373]">
           (4 dots = Day · Night · 22-Hr · Cottage)
         </span>
       </div>

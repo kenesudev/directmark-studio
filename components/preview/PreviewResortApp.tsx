@@ -248,31 +248,34 @@ ${payoutText}
     <div className="min-h-screen bg-white pb-28 text-[#0D0E0D]">
       <Toast message={toast} onClose={() => setToast(null)} />
 
-      {/* Private Unlisted Concept Preview Bar */}
-      <div className="sticky top-0 z-30 border-b border-[#E5E5E3] bg-[#F9F9F8]/95 backdrop-blur-sm">
-        <div className="mx-auto flex h-11 max-w-6xl items-center justify-between gap-2 px-4 sm:px-6">
+      {/* Private 7-day auto-expiry draft preview bar */}
+      <div className="sticky top-0 z-30 border-b border-[#E5E5E3] bg-[#0D0E0D] text-white">
+        <div className="mx-auto flex min-h-[44px] max-w-6xl items-center justify-between gap-2 px-4 py-1.5 sm:px-6">
           <Link
             href="/"
-            className="inline-flex min-h-[36px] shrink-0 items-center gap-1.5 text-xs font-medium text-[#525252] transition-colors hover:text-[#0D0E0D]"
+            className="inline-flex min-h-[32px] shrink-0 items-center gap-1.5 text-xs font-medium text-white/80 transition-colors hover:text-white"
           >
             <ArrowLeft className="h-3.5 w-3.5" />
-            <span>Directmark Studio</span>
+            <span className="hidden sm:inline">Directmark</span>
           </Link>
 
-          <p className="hidden truncate text-xs text-[#525252] sm:block">
-            <span className="font-semibold text-[#0D0E0D]">
-              Private Preview for {config.propertyName}
-            </span>{" "}
-            · Unlisted Concept
+          <p className="min-w-0 truncate text-center text-[11px] text-white/90 sm:text-xs">
+            <span className="font-semibold text-white">
+              Private draft preview prepared exclusively for {config.propertyName}
+            </span>
+            <span className="hidden md:inline">
+              {" "}
+              · Unlisted &amp; auto-expires in 7 days · Reply &ldquo;Remove&rdquo; to delete immediately
+            </span>
           </p>
 
           <a
             href={claimUrl}
             target="_blank"
             rel="noopener noreferrer"
-            className="inline-flex min-h-[32px] shrink-0 items-center gap-1 rounded-full bg-[#15803D] px-3.5 py-1 text-xs font-semibold text-white transition-colors hover:bg-[#166534]"
+            className="inline-flex min-h-[32px] shrink-0 items-center gap-1 rounded-full bg-[#15803D] px-3 py-1 text-xs font-semibold text-white transition-colors hover:bg-[#166534]"
           >
-            <span>Claim This Build</span>
+            <span>Claim Build</span>
             <ExternalLink className="h-3 w-3 opacity-85" />
           </a>
         </div>
@@ -789,8 +792,8 @@ ${payoutText}
         )}
       </main>
 
-      {/* Sticky Bottom Bar */}
-      <div className="fixed inset-x-0 bottom-0 z-30 border-t border-[#E5E5E3] bg-white/95 px-4 py-3 backdrop-blur-sm">
+      {/* Sticky Bottom Bar — mobile/tablet only */}
+      <div className="fixed inset-x-0 bottom-0 z-30 border-t border-[#E5E5E3] bg-white/95 px-4 py-3 backdrop-blur-sm lg:hidden">
         <div className="mx-auto flex max-w-6xl items-center justify-between gap-3">
           <div className="min-w-0">
             <p className="truncate font-mono text-[10px] font-semibold uppercase tracking-wider text-[#525252]">

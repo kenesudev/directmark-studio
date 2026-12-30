@@ -7,35 +7,62 @@ interface PinGateProps {
   title: string;
   subtitle: string;
   expectedPin: string;
-  onUnlock: () => void;
+  role?: "staff" | "owner";
+  onUnlock: (role: "staff" | "owner") => void;
 }
 
 export function PinGate({
   title,
   subtitle,
   expectedPin,
+  role = "staff",
   onUnlock,
 }: PinGateProps) {
   const [pin, setPin] = useState("");
   const [error, setError] = useState("");
+  const [loading, setLoading] = useState(false);
 
-  const submitPin = (candidate: string) => {
-    if (candidate === expectedPin) {
-      setError("");
-      onUnlock();
-    } else {
-      setError(`Invalid PIN. Try demo PIN ${expectedPin}.`);
-      setPin("");
+  const submitPin = async (candidate: string) => {
+    if (!candidate || loading) return;
+    setLoading(true);
+    setError("");
+    try {
+      const res = await fetch("/api/admin-auth", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ pin: candidate, role }),
+      });
+      const data = (await res.json()) as {
+        ok?: boolean;
+        role?: "staff" | "owner";
+        error?: string;
+      };
+      if (res.ok && data.ok) {
+        onUnlock(data.role ?? role);
+      } else {
+        setError(data.error || `Invalid PIN. Try demo PIN ${expectedPin}.`);
+        setPin("");
+      }
+    } catch {
+      // Fallback for purely static preview environments
+      if (candidate === expectedPin) {
+        onUnlock(role);
+      } else {
+        setError(`Invalid PIN. Try demo PIN ${expectedPin}.`);
+        setPin("");
+      }
+    } finally {
+      setLoading(false);
     }
   };
 
   const handleDigit = (digit: string) => {
-    if (pin.length >= 4) return;
+    if (pin.length >= 4 || loading) return;
     const next = pin + digit;
     setPin(next);
     setError("");
     if (next.length === 4) {
-      window.setTimeout(() => submitPin(next), 140);
+      window.setTimeout(() => void submitPin(next), 120);
     }
   };
 
@@ -60,10 +87,11 @@ export function PinGate({
 
           <button
             type="button"
+            disabled={loading}
             onClick={() => {
               setPin(expectedPin);
               setError("");
-              window.setTimeout(() => submitPin(expectedPin), 160);
+              window.setTimeout(() => void submitPin(expectedPin), 140);
             }}
             className="mt-4 inline-flex min-h-[38px] items-center gap-1.5 rounded-full border border-[#15803D]/30 bg-[#F0FDF4] px-3.5 py-1.5 text-xs font-semibold text-[#15803D] transition-colors hover:bg-[#DCFCE7]"
           >
@@ -88,12 +116,12 @@ export function PinGate({
         </div>
 
         {error ? (
-          <p className="mb-4 text-center text-xs font-medium text-[#0D0E0D]">
+          <p className="mb-4 text-center text-xs font-semibold text-[#B91C1C]">
             {error}
           </p>
         ) : (
           <p className="mb-4 text-center text-xs text-[#525252]">
-            Enter the 4-digit owner PIN to manage live items and rates.
+            Rate-limited server-verified PIN (max 5 attempts / 15 min).
           </p>
         )}
 
@@ -102,6 +130,7 @@ export function PinGate({
             <button
               key={digit}
               type="button"
+              disabled={loading}
               onClick={() => handleDigit(digit)}
               className="flex h-12 items-center justify-center rounded-xl border border-[#E5E5E3] bg-white font-mono text-base font-semibold text-[#0D0E0D] transition-colors hover:border-[#0D0E0D] active:bg-[#F9F9F8]"
             >
@@ -110,6 +139,7 @@ export function PinGate({
           ))}
           <button
             type="button"
+            disabled={loading}
             onClick={() => setPin("")}
             className="flex h-12 items-center justify-center rounded-xl border border-[#E5E5E3] bg-white text-xs font-semibold text-[#525252] hover:border-[#0D0E0D]"
           >
@@ -117,6 +147,7 @@ export function PinGate({
           </button>
           <button
             type="button"
+            disabled={loading}
             onClick={() => handleDigit("0")}
             className="flex h-12 items-center justify-center rounded-xl border border-[#E5E5E3] bg-white font-mono text-base font-semibold text-[#0D0E0D] hover:border-[#0D0E0D] active:bg-[#F9F9F8]"
           >
@@ -124,6 +155,7 @@ export function PinGate({
           </button>
           <button
             type="button"
+            disabled={loading}
             onClick={handleDelete}
             className="flex h-12 items-center justify-center rounded-xl border border-[#E5E5E3] bg-white text-[#525252] hover:border-[#0D0E0D]"
             aria-label="Delete last digit"
@@ -134,11 +166,12 @@ export function PinGate({
 
         <button
           type="button"
-          onClick={() => submitPin(pin)}
-          className="mt-4 flex h-12 w-full items-center justify-center gap-2 rounded-full bg-[#15803D] text-sm font-semibold text-white transition-colors hover:bg-[#166534]"
+          disabled={loading}
+          onClick={() => void submitPin(pin)}
+          className="mt-4 flex h-12 w-full items-center justify-center gap-2 rounded-full bg-[#15803D] text-sm font-semibold text-white transition-colors hover:bg-[#166534] disabled:opacity-60"
         >
           <ShieldCheck className="h-4 w-4" />
-          <span>Unlock Owner Controls</span>
+          <span>{loading ? "Verifying..." : "Unlock Owner Controls"}</span>
         </button>
       </div>
     </div>

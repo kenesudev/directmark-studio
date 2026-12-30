@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { ArrowLeft, ShieldCheck } from "lucide-react";
 import { DirectmarkLogo } from "@/components/ui/DirectmarkLogo";
-import { BRAND_CONTACT } from "@/lib/mockData";
+import { STUDIO_CONFIG } from "@/src/config/studio";
 
 export const metadata: Metadata = {
   title: "Privacy Policy (RA 10173) — Directmark Studio",
@@ -38,7 +38,7 @@ export default function PrivacyPage() {
             Privacy Policy
           </h1>
           <p className="mt-2 font-mono text-xs text-[#525252]">
-            Effective Date: December 30, 2026 · {BRAND_CONTACT.domain}
+            Effective Date: December 30, 2026 · {STUDIO_CONFIG.shortLocation}
           </p>
         </div>
 
@@ -139,10 +139,10 @@ export default function PrivacyPage() {
             <p className="mt-2">
               To exercise any right under RA 10173 or ask questions about this Privacy Policy, contact our Data Protection Officer at{" "}
               <a
-                href={`mailto:${BRAND_CONTACT.privacyEmail}`}
+                href={`mailto:${STUDIO_CONFIG.privacyEmail}`}
                 className="font-semibold text-[#15803D] underline underline-offset-2"
               >
-                {BRAND_CONTACT.privacyEmail}
+                {STUDIO_CONFIG.privacyEmail}
               </a>{" "}
               (Lipa City, Batangas, Philippines).
             </p>

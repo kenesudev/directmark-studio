@@ -43,7 +43,7 @@ function CustomizerSheetInner({
 }) {
   const [size, setSize] = useState<"Regular" | "Upsize">("Regular");
   const [milk, setMilk] = useState<"Dairy Standard" | "Oat Milk" | "Almond Milk">(
-    "Dairy Standard"
+    item.oatIncluded ? "Oat Milk" : "Dairy Standard"
   );
   const [sweetness, setSweetness] = useState<"0%" | "50%" | "100%">("50%");
   const [selectedAddOns, setSelectedAddOns] = useState<string[]>([]);
@@ -53,7 +53,10 @@ function CustomizerSheetInner({
   const isDrink = item.isDrink;
   const sizeExtra = isDrink && size === "Upsize" ? 30 : 0;
   const milkExtra =
-    isDrink && (milk === "Oat Milk" || milk === "Almond Milk") ? 35 : 0;
+    isDrink &&
+    ((milk === "Oat Milk" && !item.oatIncluded) || milk === "Almond Milk")
+      ? 35
+      : 0;
   const addOnsExtra = isDrink
     ? selectedAddOns.reduce((sum, label) => {
         const found = ADD_ON_OPTIONS.find((a) => a.label === label);
@@ -167,9 +170,21 @@ function CustomizerSheetInner({
                 </p>
                 <div className="grid grid-cols-3 gap-2">
                   {[
-                    { id: "Dairy Standard" as const, label: "Dairy", extra: "Base" },
-                    { id: "Oat Milk" as const, label: "Oat Milk", extra: "+₱35" },
-                    { id: "Almond Milk" as const, label: "Almond", extra: "+₱35" },
+                    {
+                      id: "Dairy Standard" as const,
+                      label: "Dairy",
+                      extra: item.oatIncluded ? "Swap (₱0)" : "Base",
+                    },
+                    {
+                      id: "Oat Milk" as const,
+                      label: "Oat Milk",
+                      extra: item.oatIncluded ? "Included (₱0)" : "+₱35",
+                    },
+                    {
+                      id: "Almond Milk" as const,
+                      label: "Almond",
+                      extra: "+₱35",
+                    },
                   ].map((opt) => (
                     <button
                       key={opt.id}

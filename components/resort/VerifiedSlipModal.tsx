@@ -11,7 +11,7 @@ import {
   ShieldCheck,
   X,
 } from "lucide-react";
-import { ResortAddOn, ResortSlotDefinition } from "@/lib/types";
+import { ResortAddOn, ResortSlotDefinition, VerifiedPaymentAccount } from "@/lib/types";
 import {
   buildMessengerUrl,
   buildViberUrl,
@@ -32,6 +32,7 @@ interface VerifiedSlipModalProps {
   selectedAddOns: ResortAddOn[];
   totalAmount: number;
   downpayment: number;
+  verifiedPaymentAccount?: VerifiedPaymentAccount;
   onClose: () => void;
   onNotify: (msg: string) => void;
 }
@@ -47,6 +48,11 @@ export function VerifiedSlipModal({
   selectedAddOns,
   totalAmount,
   downpayment,
+  verifiedPaymentAccount = {
+    label: "Official Registered Account",
+    accountName: "Casa Verde Private Villas (sample placeholder)",
+    reviewUrl: "",
+  },
   onClose,
   onNotify,
 }: VerifiedSlipModalProps) {
@@ -149,7 +155,8 @@ Only confirm reservations through the official registered property account name 
               <li className="flex items-start gap-1.5">
                 <CheckCircle2 className="mt-0.5 h-3.5 w-3.5 shrink-0 text-[#15803D]" />
                 <span>
-                  <strong>Official Registered Account:</strong> Casa Verde Private Villas (sample placeholder)
+                  <strong>{verifiedPaymentAccount.label}:</strong>{" "}
+                  {verifiedPaymentAccount.accountName}
                 </span>
               </li>
               <li className="flex items-start gap-1.5">

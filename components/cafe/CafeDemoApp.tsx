@@ -276,8 +276,12 @@ export function CafeDemoApp() {
         )}
       </main>
 
-      {/* Sticky Bottom Cart Bar */}
-      <div className="fixed inset-x-0 bottom-0 z-30 border-t border-[#E5E5E3] bg-white/95 px-4 py-3 backdrop-blur-sm">
+      {/* Sticky Bottom Cart Bar (hidden on desktop when tray is empty) */}
+      <div
+        className={`fixed inset-x-0 bottom-0 z-30 border-t border-[#E5E5E3] bg-white/95 px-4 py-3 backdrop-blur-sm ${
+          cartCount === 0 ? "lg:hidden" : ""
+        }`}
+      >
         <div className="mx-auto flex max-w-5xl items-center justify-between gap-3">
           <div>
             <p className="text-[11px] font-semibold uppercase tracking-wider text-[#525252]">

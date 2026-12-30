@@ -6,8 +6,8 @@ import {
 import { isSupabaseConfigured, supabaseSelect, supabaseUpsert } from "./supabaseClient";
 import { CafeItem, LoyaltyProfile, ResortState } from "./types";
 
-const CAFE_KEY = "directmark_cafe_items_v1";
-const RESORT_KEY = "directmark_resort_state_v1";
+const CAFE_KEY = "directmark_cafe_items_v2";
+const RESORT_KEY = "directmark_resort_state_v2";
 const LOYALTY_KEY = "directmark_cafe_loyalty_v1";
 
 function isBrowser(): boolean {
@@ -104,9 +104,15 @@ export function loadResortStateSync(): ResortState {
       window.localStorage.setItem(RESORT_KEY, JSON.stringify(fallback));
       return fallback;
     }
-    const parsed = JSON.parse(raw) as ResortState;
+    const parsed = JSON.parse(raw) as Partial<ResortState>;
     if (!parsed || !parsed.rates || !parsed.bookings) return fallback;
-    return parsed;
+    return {
+      rates: parsed.rates,
+      bookings: parsed.bookings,
+      pendingBookings: parsed.pendingBookings ?? fallback.pendingBookings,
+      verifiedPaymentAccount:
+        parsed.verifiedPaymentAccount ?? fallback.verifiedPaymentAccount,
+    };
   } catch {
     return fallback;
   }
