@@ -5,13 +5,18 @@ import Link from "next/link";
 import {
   ArrowLeft,
   ArrowUpRight,
+  CheckCircle2,
+  Copy,
+  Download,
   MapPin,
   Search,
   ShieldCheck,
   Sparkles,
 } from "lucide-react";
 import { DirectmarkLogo } from "@/components/ui/DirectmarkLogo";
+import { Toast } from "@/components/ui/Toast";
 import { VERIFIED_DIRECTORY_LISTINGS } from "@/lib/mockData";
+import { copyToClipboard } from "@/lib/utils";
 import { STUDIO_CONFIG } from "@/src/config/studio";
 
 const CITY_FILTERS = [
@@ -31,11 +36,52 @@ const CATEGORY_FILTERS = [
   "Rentals & Services",
 ] as const;
 
+const ANTI_SCAM_CHECKS = [
+  {
+    num: "01",
+    title: "Check the Official Website Link",
+    desc: "Legitimate resorts link their own official booking hub from Google Maps and pinned bios — not random comment links.",
+  },
+  {
+    num: "02",
+    title: "Verify Page History & Creation Date",
+    desc: "On Facebook, open Page Transparency. Brand-new pages created days before holidays with stolen photos are high risk.",
+  },
+  {
+    num: "03",
+    title: "Match the Registered Account Name",
+    desc: "Always confirm the exact registered business or owner account name shown on the official hub before transferring any deposit.",
+  },
+  {
+    num: "04",
+    title: "Beware Too-Good-to-Be-True Peak Promos",
+    desc: "Urgent “50% off today only — send full payment now” messages during Holy Week or summer weekends are classic scam scripts.",
+  },
+  {
+    num: "05",
+    title: "Call the Google Maps Landline or Mobile",
+    desc: "Cross-check the contact number pinned on Google Maps Reviews against the person messaging you before paying.",
+  },
+];
+
+const SEAL_SVG_MARKUP = `<svg xmlns="http://www.w3.org/2000/svg" width="260" height="64" viewBox="0 0 260 64" fill="none">
+  <rect x="1" y="1" width="258" height="62" rx="31" fill="#FFFFFF" stroke="#E5E5E3" stroke-width="2"/>
+  <rect x="10" y="10" width="44" height="44" rx="22" fill="#0D0E0D"/>
+  <g transform="translate(17, 19) scale(0.52)">
+    <polygon points="3,9 8,4 25,21 25,27 8,44 3,39 18,24" fill="#FFFFFF"/>
+    <polygon points="20,9 25,4 42,21 42,27 25,44 20,39 35,24" fill="#FFFFFF"/>
+    <rect x="48" y="19.5" width="9" height="9" fill="#15803D"/>
+  </g>
+  <text x="66" y="29" fill="#15803D" font-family="ui-monospace, monospace" font-size="10" font-weight="700" letter-spacing="1.2">VERIFIED OFFICIAL</text>
+  <text x="66" y="46" fill="#0D0E0D" font-family="system-ui, sans-serif" font-size="14" font-weight="700">Verified by Directmark</text>
+</svg>`;
+
 export function VerifiedDirectoryApp() {
   const [query, setQuery] = useState("");
   const [city, setCity] = useState<(typeof CITY_FILTERS)[number]>("All");
   const [category, setCategory] =
     useState<(typeof CATEGORY_FILTERS)[number]>("All");
+  const [toast, setToast] = useState<string | null>(null);
 
   const filtered = useMemo(() => {
     const q = query.trim().toLowerCase();
@@ -52,8 +98,29 @@ export function VerifiedDirectoryApp() {
     });
   }, [query, city, category]);
 
+  const handleCopySnippet = async () => {
+    const snippet = `<a href="/verified" target="_blank" rel="noopener noreferrer" aria-label="Verified by Directmark Studio">\n${SEAL_SVG_MARKUP}\n</a>`;
+    const ok = await copyToClipboard(snippet);
+    if (ok) setToast("Embeddable Verified badge snippet copied ✓");
+  };
+
+  const handleDownloadSvg = () => {
+    const blob = new Blob([SEAL_SVG_MARKUP], { type: "image/svg+xml;charset=utf-8" });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = "verified-by-directmark.svg";
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    URL.revokeObjectURL(url);
+    setToast("Downloaded verified-by-directmark.svg ✓");
+  };
+
   return (
     <div className="min-h-screen bg-white text-[#0D0E0D]">
+      <Toast message={toast} onClose={() => setToast(null)} />
+
       <header className="sticky top-0 z-30 border-b border-[#E5E5E3] bg-white/95 backdrop-blur-sm">
         <div className="mx-auto flex h-16 max-w-6xl items-center justify-between gap-4 px-4 sm:px-6 lg:px-8">
           <Link href="/" aria-label="Directmark Studio Home">
@@ -90,19 +157,17 @@ export function VerifiedDirectoryApp() {
             Look up authentic, verified business links built by Directmark Studio so you can book and order direct — avoiding cloned or imposter Facebook pages. We never act as a middleman or charge booking commissions.
           </p>
 
-          {/* Search bar */}
           <div className="relative mt-7 max-w-xl">
             <Search className="absolute left-4 top-1/2 h-4 w-4 -translate-y-1/2 text-[#737373]" />
             <input
               type="search"
               value={query}
               onChange={(e) => setQuery(e.target.value)}
-              placeholder="Search business name, city, or category (e.g., Casa Verde, Lipa)..."
-              className="h-12 w-full rounded-full border border-[#E5E5E3] bg-white pl-11 pr-5 text-sm text-[#0D0E0D] placeholder:text-[#737373] focus:border-[#0D0E0D] focus:outline-none"
+              placeholder="Search business name, city, or category (e.g., Casa Verde, Lipa Rally)..."
+              className="h-12 w-full rounded-full border border-[#E5E5E3] bg-white pl-11 pr-5 text-base text-[#0D0E0D] placeholder:text-[#737373] focus:border-[#0D0E0D] focus:outline-none sm:text-sm"
             />
           </div>
 
-          {/* City & Category Filters */}
           <div className="mt-6 space-y-3">
             <div className="no-scrollbar flex items-center gap-2 overflow-x-auto">
               <span className="shrink-0 font-mono text-[10px] font-semibold uppercase tracking-wider text-[#525252]">
@@ -147,98 +212,178 @@ export function VerifiedDirectoryApp() {
         </div>
       </section>
 
-      <main className="mx-auto max-w-6xl px-4 py-12 sm:px-6 lg:px-8">
-        <div className="mb-5 flex items-center justify-between text-xs text-[#525252]">
-          <span>
-            Showing <strong className="text-[#0D0E0D]">{filtered.length}</strong>{" "}
-            {filtered.length === 1 ? "listing" : "listings"}
-          </span>
-          {(city !== "All" || category !== "All" || query.trim()) && (
-            <button
-              type="button"
-              onClick={() => {
-                setQuery("");
-                setCity("All");
-                setCategory("All");
-              }}
-              className="font-semibold text-[#15803D] hover:underline"
-            >
-              Reset filters
-            </button>
-          )}
-        </div>
-
-        {filtered.length === 0 ? (
-          <div className="rounded-2xl border border-[#E5E5E3] bg-[#F9F9F8] p-10 text-center">
-            <p className="font-display text-base font-bold text-[#0D0E0D]">
-              No matching verified listings yet
-            </p>
-            <p className="mt-1 text-xs text-[#525252]">
-              If you&apos;re checking a page not listed here, verify their official links directly via Google Maps before sending any deposit.
-            </p>
+      <main className="mx-auto max-w-6xl space-y-14 px-4 py-12 sm:px-6 lg:px-8">
+        <section>
+          <div className="mb-5 flex items-center justify-between text-xs text-[#525252]">
+            <span>
+              Showing <strong className="text-[#0D0E0D]">{filtered.length}</strong>{" "}
+              {filtered.length === 1 ? "listing" : "listings"}
+            </span>
+            {(city !== "All" || category !== "All" || query.trim()) && (
+              <button
+                type="button"
+                onClick={() => {
+                  setQuery("");
+                  setCity("All");
+                  setCategory("All");
+                }}
+                className="font-semibold text-[#15803D] hover:underline"
+              >
+                Reset filters
+              </button>
+            )}
           </div>
-        ) : (
-          <div className="grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-3">
-            {filtered.map((item) => {
-              const isShowcase = item.status === "Concept Showcase";
-              return (
-                <article
-                  key={item.id}
-                  className={`flex flex-col justify-between rounded-2xl border p-6 ${
-                    isShowcase
-                      ? "border-[#E5E5E3] bg-white"
-                      : "border-[#15803D]/30 bg-[#F0FDF4]/50"
-                  }`}
-                >
-                  <div>
-                    <div className="flex items-center justify-between gap-2">
-                      <span
-                        className={`inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 font-mono text-[10px] font-bold uppercase tracking-wider ${
-                          isShowcase
-                            ? "border border-[#15803D]/25 bg-[#F0FDF4] text-[#15803D]"
-                            : "bg-[#0D0E0D] text-white"
-                        }`}
-                      >
-                        {isShowcase ? (
-                          <ShieldCheck className="h-3 w-3" />
-                        ) : (
-                          <Sparkles className="h-3 w-3 text-[#4ADE80]" />
-                        )}
-                        {item.status}
-                      </span>
-                      <span className="inline-flex items-center gap-1 text-[11px] font-medium text-[#525252]">
-                        <MapPin className="h-3 w-3 text-[#15803D]" />
-                        {item.city}
-                      </span>
-                    </div>
 
-                    <p className="mt-3 font-mono text-[10px] font-semibold uppercase tracking-wider text-[#525252]">
-                      {item.category}
-                    </p>
-                    <h2 className="mt-0.5 font-display text-lg font-bold text-[#0D0E0D]">
-                      {item.name}
-                    </h2>
-                    <p className="mt-2 text-xs leading-relaxed text-[#525252]">
-                      {item.summary}
-                    </p>
-                  </div>
-
-                  <Link
-                    href={item.href}
-                    className={`mt-6 inline-flex h-11 w-full items-center justify-center gap-1.5 rounded-full text-xs font-semibold transition-colors ${
+          {filtered.length === 0 ? (
+            <div className="rounded-2xl border border-[#E5E5E3] bg-[#F9F9F8] p-10 text-center">
+              <p className="font-display text-base font-bold text-[#0D0E0D]">
+                No matching verified listings yet
+              </p>
+              <p className="mt-1 text-xs text-[#525252]">
+                If you&apos;re checking a page not listed here, verify their official links directly via Google Maps before sending any deposit.
+              </p>
+            </div>
+          ) : (
+            <div className="grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-3">
+              {filtered.map((item) => {
+                const isShowcase = item.status === "Concept Showcase";
+                return (
+                  <article
+                    key={item.id}
+                    className={`flex flex-col justify-between rounded-2xl border p-6 ${
                       isShowcase
-                        ? "bg-[#15803D] text-white hover:bg-[#166534]"
-                        : "border border-[#0D0E0D] bg-white text-[#0D0E0D] hover:bg-[#F9F9F8]"
+                        ? "border-[#E5E5E3] bg-white"
+                        : "border-[#15803D]/30 bg-[#F0FDF4]/50"
                     }`}
                   >
-                    <span>{item.ctaLabel}</span>
-                    <ArrowUpRight className="h-3.5 w-3.5" />
-                  </Link>
-                </article>
-              );
-            })}
+                    <div>
+                      <div className="flex items-center justify-between gap-2">
+                        <span
+                          className={`inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 font-mono text-[10px] font-bold uppercase tracking-wider ${
+                            isShowcase
+                              ? "border border-[#15803D]/25 bg-[#F0FDF4] text-[#15803D]"
+                              : "bg-[#0D0E0D] text-white"
+                          }`}
+                        >
+                          {isShowcase ? (
+                            <ShieldCheck className="h-3 w-3" />
+                          ) : (
+                            <Sparkles className="h-3 w-3 text-[#4ADE80]" />
+                          )}
+                          {item.status}
+                        </span>
+                        <span className="inline-flex items-center gap-1 text-[11px] font-medium text-[#525252]">
+                          <MapPin className="h-3 w-3 text-[#15803D]" />
+                          {item.city}
+                        </span>
+                      </div>
+
+                      <p className="mt-3 font-mono text-[10px] font-semibold uppercase tracking-wider text-[#525252]">
+                        {item.category}
+                      </p>
+                      <h2 className="mt-0.5 font-display text-lg font-bold text-[#0D0E0D]">
+                        {item.name}
+                      </h2>
+                      <p className="mt-2 text-xs leading-relaxed text-[#525252]">
+                        {item.summary}
+                      </p>
+                    </div>
+
+                    <Link
+                      href={item.href}
+                      className={`mt-6 inline-flex h-11 w-full items-center justify-center gap-1.5 rounded-full text-xs font-semibold transition-colors ${
+                        isShowcase
+                          ? "bg-[#15803D] text-white hover:bg-[#166534]"
+                          : "border border-[#0D0E0D] bg-white text-[#0D0E0D] hover:bg-[#F9F9F8]"
+                      }`}
+                    >
+                      <span>{item.ctaLabel}</span>
+                      <ArrowUpRight className="h-3.5 w-3.5" />
+                    </Link>
+                  </article>
+                );
+              })}
+            </div>
+          )}
+        </section>
+
+        <section className="rounded-2xl border border-[#E5E5E3] bg-[#F9F9F8] p-6 sm:p-8">
+          <div className="max-w-2xl">
+            <span className="inline-flex items-center gap-1.5 rounded-full border border-[#15803D]/25 bg-white px-3 py-1 font-mono text-[10px] font-bold uppercase tracking-wider text-[#15803D]">
+              <CheckCircle2 className="h-3.5 w-3.5" />
+              Verify Before You Pay
+            </span>
+            <h2 className="mt-3 font-display text-2xl font-bold tracking-[-0.02em] text-[#0D0E0D] sm:text-3xl">
+              How to spot a fake resort page in 15 seconds
+            </h2>
+            <p className="mt-2 text-sm leading-relaxed text-[#525252]">
+              Run through these 5 quick checks before sending any staycation or private villa reservation deposit in Batangas, Tagaytay, or Laguna.
+            </p>
           </div>
-        )}
+
+          <div className="mt-6 grid grid-cols-1 gap-3.5 sm:grid-cols-2 lg:grid-cols-5">
+            {ANTI_SCAM_CHECKS.map((chk) => (
+              <div
+                key={chk.num}
+                className="rounded-xl border border-[#E5E5E3] bg-white p-4"
+              >
+                <span className="font-mono text-xs font-bold text-[#15803D]">
+                  {chk.num}
+                </span>
+                <h3 className="mt-1.5 font-display text-sm font-bold leading-snug text-[#0D0E0D]">
+                  {chk.title}
+                </h3>
+                <p className="mt-1.5 text-xs leading-relaxed text-[#525252]">
+                  {chk.desc}
+                </p>
+              </div>
+            ))}
+          </div>
+        </section>
+
+        <section className="rounded-2xl border border-[#0D0E0D] bg-white p-6 sm:p-8">
+          <div className="grid grid-cols-1 items-center gap-6 lg:grid-cols-12">
+            <div className="lg:col-span-7">
+              <p className="font-mono text-[10px] font-semibold uppercase tracking-widest text-[#15803D]">
+                For Verified Business Owners
+              </p>
+              <h2 className="mt-1.5 font-display text-2xl font-bold tracking-[-0.02em] text-[#0D0E0D]">
+                &ldquo;Verified by Directmark&rdquo; Embeddable Seal
+              </h2>
+              <p className="mt-2 text-sm leading-relaxed text-[#525252]">
+                Every client site built by Directmark Studio receives a clean vector verification badge to pin on websites, Facebook cover photos, and room standees — linking guests straight back to your verified registry record.
+              </p>
+              <div className="mt-5 flex flex-wrap gap-2.5">
+                <button
+                  type="button"
+                  onClick={handleCopySnippet}
+                  className="inline-flex h-11 items-center justify-center gap-2 rounded-full bg-[#0D0E0D] px-5 text-xs font-semibold text-white transition-colors hover:bg-[#1F201F]"
+                >
+                  <Copy className="h-3.5 w-3.5" />
+                  <span>Copy Badge Snippet</span>
+                </button>
+                <button
+                  type="button"
+                  onClick={handleDownloadSvg}
+                  className="inline-flex h-11 items-center justify-center gap-2 rounded-full border border-[#0D0E0D] bg-white px-5 text-xs font-semibold text-[#0D0E0D] hover:bg-[#F9F9F8]"
+                >
+                  <Download className="h-3.5 w-3.5" />
+                  <span>Download SVG Seal</span>
+                </button>
+              </div>
+            </div>
+
+            <div className="flex flex-col items-center justify-center rounded-2xl border border-[#E5E5E3] bg-[#F9F9F8] p-6 lg:col-span-5">
+              <div
+                className="max-w-full"
+                dangerouslySetInnerHTML={{ __html: SEAL_SVG_MARKUP }}
+              />
+              <p className="mt-3 font-mono text-[10px] uppercase tracking-wider text-[#525252]">
+                Crisp Vector SVG · Light &amp; Print Ready
+              </p>
+            </div>
+          </div>
+        </section>
       </main>
 
       <footer className="border-t border-[#E5E5E3] bg-[#F9F9F8] py-8">

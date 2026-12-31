@@ -34,9 +34,14 @@ body {
   background-color: #ffffff;
   color: #0d0e0d;
   font-family: var(--font-inter), "Inter", system-ui, -apple-system, sans-serif;
-  overflow-x: hidden;
+  overflow-x: clip;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
+}
+
+button,
+a {
+  touch-action: manipulation;
 }
 
 h1, h2, h3, h4, .font-display {
@@ -53,4 +58,14 @@ h1, h2, h3, h4, .font-display {
 .no-scrollbar {
   -ms-overflow-style: none;
   scrollbar-width: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
 }

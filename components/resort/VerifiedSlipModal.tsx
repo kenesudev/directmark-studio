@@ -33,6 +33,7 @@ interface VerifiedSlipModalProps {
   totalAmount: number;
   downpayment: number;
   verifiedPaymentAccount?: VerifiedPaymentAccount;
+  lang?: "en" | "tl";
   onClose: () => void;
   onNotify: (msg: string) => void;
 }
@@ -53,6 +54,7 @@ export function VerifiedSlipModal({
     accountName: "Casa Verde Private Villas (sample placeholder)",
     reviewUrl: "",
   },
+  lang = "en",
   onClose,
   onNotify,
 }: VerifiedSlipModalProps) {
@@ -71,9 +73,13 @@ export function VerifiedSlipModal({
           .join("\n")
       : "   - None";
 
-  const slipText = `====================================
+  const slipText = `${
+    lang === "tl"
+      ? "Hi Casa Verde! Narito po ang aming kumpirmadong booking details:\n\n"
+      : ""
+  }====================================
 *CASA VERDE PRIVATE VILLA*
-OFFICIAL VERIFIED BOOKING SLIP
+${lang === "tl" ? "OFFICIAL VERIFIED BOOKING SLIP (Taglish)" : "OFFICIAL VERIFIED BOOKING SLIP"}
 Ref Code: ${refCode}
 Concept Demo · Illustrative Only
 ====================================

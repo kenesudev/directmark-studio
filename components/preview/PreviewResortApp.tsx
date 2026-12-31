@@ -259,13 +259,20 @@ ${payoutText}
             <span className="hidden sm:inline">Directmark</span>
           </Link>
 
-          <p className="min-w-0 truncate text-center text-[11px] text-white/90 sm:text-xs">
-            <span className="font-semibold text-white">
+          <p className="min-w-0 flex-1 truncate text-center text-[11px] text-white/90 sm:text-xs">
+            <span className="font-semibold text-white md:hidden">
+              Private draft · Expires in 7 days
+            </span>
+            <span className="hidden font-semibold text-white md:inline">
               Private draft preview prepared exclusively for {config.propertyName}
             </span>
             <span className="hidden md:inline">
               {" "}
-              · Unlisted &amp; auto-expires in 7 days · Reply &ldquo;Remove&rdquo; to delete immediately
+              · Auto-expires in 7 days
+            </span>
+            <span className="hidden lg:inline">
+              {" "}
+              · Unlisted · Reply &ldquo;Remove&rdquo; to delete immediately
             </span>
           </p>
 

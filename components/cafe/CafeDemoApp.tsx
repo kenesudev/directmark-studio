@@ -10,6 +10,7 @@ import {
   ShoppingBag,
 } from "lucide-react";
 import { DemoBanner } from "@/components/ui/DemoBanner";
+import { DemoLang, LangToggle } from "@/components/ui/LangToggle";
 import { Toast } from "@/components/ui/Toast";
 import { CustomizerSheet } from "@/components/cafe/CustomizerSheet";
 import { CheckoutSheet } from "@/components/cafe/CheckoutSheet";
@@ -26,6 +27,7 @@ export function CafeDemoApp() {
   const [selectedItem, setSelectedItem] = useState<CafeItem | null>(null);
   const [cart, setCart] = useState<CartItem[]>([]);
   const [checkoutOpen, setCheckoutOpen] = useState(false);
+  const [lang, setLang] = useState<DemoLang>("en");
   const [loyaltyOpen, setLoyaltyOpen] = useState(false);
   const [loyaltyStamps, setLoyaltyStamps] = useState(6);
   const [toast, setToast] = useState<string | null>(null);
@@ -106,9 +108,16 @@ export function CafeDemoApp() {
         <div className="mx-auto max-w-5xl px-4 py-7 sm:px-6 sm:py-9">
           <div className="flex flex-col justify-between gap-5 sm:flex-row sm:items-end">
             <div>
-              <div className="mb-2.5 inline-flex items-center gap-2 rounded-full border border-[#15803D]/25 bg-white px-3 py-1 text-xs font-semibold text-[#15803D]">
-                <span className="h-2 w-2 rounded-full bg-[#15803D]" />
-                <span>Open Today • 7:00 AM – 10:00 PM</span>
+              <div className="mb-2.5 flex flex-wrap items-center gap-2.5">
+                <div className="inline-flex items-center gap-2 rounded-full border border-[#15803D]/25 bg-white px-3 py-1 text-xs font-semibold text-[#15803D]">
+                  <span className="h-2 w-2 rounded-full bg-[#15803D]" />
+                  <span>
+                    {lang === "tl"
+                      ? "Bukas Ngayon • 7:00 AM – 10:00 PM"
+                      : "Open Today • 7:00 AM – 10:00 PM"}
+                  </span>
+                </div>
+                <LangToggle value={lang} onChange={setLang} />
               </div>
               <h1 className="font-display text-3xl font-extrabold tracking-tight text-[#0D0E0D] sm:text-4xl">
                 Kape Lipa Roastery
@@ -142,7 +151,11 @@ export function CafeDemoApp() {
               type="search"
               value={search}
               onChange={(e) => setSearch(e.target.value)}
-              placeholder="Search Barako, Spanish latte, matcha, cheesecake..."
+              placeholder={
+                lang === "tl"
+                  ? "Maghanap ng kape, matcha, o tinapay..."
+                  : "Search Barako, Spanish latte, matcha, cheesecake..."
+              }
               className="h-12 w-full rounded-lg border border-[#E5E5E3] bg-white pl-10 pr-4 text-sm text-[#0D0E0D] placeholder:text-[#9CA3AF] focus:border-[#0D0E0D] focus:outline-none"
             />
           </div>
@@ -182,7 +195,9 @@ export function CafeDemoApp() {
             </span>
           </h2>
           <p className="text-[11px] font-medium text-[#525252]">
-            Direct pricing · Commission-free
+            {lang === "tl"
+              ? "Direktang presyo · Walang app markup"
+              : "Direct pricing · Commission-free"}
           </p>
         </div>
 
@@ -316,6 +331,7 @@ export function CafeDemoApp() {
       <CheckoutSheet
         isOpen={checkoutOpen}
         cart={cart}
+        lang={lang}
         onClose={() => setCheckoutOpen(false)}
         onUpdateQty={handleUpdateQty}
         onRemoveItem={handleRemoveItem}

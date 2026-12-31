@@ -1,6 +1,8 @@
 import { STUDIO_CONFIG } from "@/src/config/studio";
 import {
   CafeItem,
+  CourtDefinition,
+  CourtState,
   LoyaltyProfile,
   ResortAddOn,
   ResortSlotDefinition,
@@ -9,6 +11,7 @@ import {
 
 export const CAFE_DEMO_PIN = "1234";
 export const RESORT_DEMO_PIN = "1234";
+export const COURT_DEMO_PIN = "1234";
 export const RESORT_OWNER_MASTER_PIN = "9999";
 
 export const BRAND_CONTACT = STUDIO_CONFIG;
@@ -434,6 +437,12 @@ export const SPECIALIZED_INDUSTRY_HUBS = [
     timeline: "48 hrs",
     desc: "Fast, custom-branded replacement for third-party bio links with verified direct channels.",
   },
+  {
+    name: "Custom Local Business Hub",
+    price: "Custom Quote",
+    timeline: "Tailored",
+    desc: "Don't see your industry? Hardware suppliers, tutoring centers, optical/dental clinics, logistics & more.",
+  },
 ];
 
 export const OPTIONAL_ADDONS = [
@@ -553,6 +562,17 @@ export const VERIFIED_DIRECTORY_LISTINGS: VerifiedDirectoryItem[] = [
     ctaLabel: "Visit Official Demo Site",
   },
   {
+    id: "lipa-rally-court",
+    name: "Lipa Rally Court Club",
+    city: "Lipa City",
+    category: "Sports Courts",
+    status: "Concept Showcase",
+    summary:
+      "Covered pickleball & multi-use court reservations, live Open-Play queue, and equipment add-ons.",
+    href: "/demo/court",
+    ctaLabel: "Visit Official Demo Site",
+  },
+  {
     id: "slot-01",
     name: "Founding Partner Slot 01 / 03",
     city: "Tagaytay",
@@ -644,3 +664,119 @@ export const LIPA_FOOD_DIRECTORY = [
     phone: "0928-615-0944",
   },
 ];
+
+/* ==================== COURT DEMO SEED DATA ==================== */
+
+export const COURT_LIST: CourtDefinition[] = [
+  {
+    id: "court-1",
+    name: "Court 01 · Covered Pickleball",
+    shortName: "Court 01",
+    surface: "Pro Cushion Acrylic",
+    type: "Covered Pickleball",
+  },
+  {
+    id: "court-2",
+    name: "Court 02 · Covered Pickleball",
+    shortName: "Court 02",
+    surface: "Pro Cushion Acrylic",
+    type: "Covered Pickleball",
+  },
+  {
+    id: "court-3",
+    name: "Court 03 · Multi-Use Badminton / Pickleball",
+    shortName: "Court 03",
+    surface: "Matte Sport Court",
+    type: "Multi-Use Court",
+  },
+];
+
+export const COURT_HOURS = [
+  "06:00",
+  "07:00",
+  "08:00",
+  "09:00",
+  "10:00",
+  "11:00",
+  "12:00",
+  "13:00",
+  "14:00",
+  "15:00",
+  "16:00",
+  "17:00",
+  "18:00",
+  "19:00",
+  "20:00",
+  "21:00",
+] as const;
+
+export function isPrimeCourtHour(hour: string): boolean {
+  const h = Number(hour.split(":")[0]);
+  return h >= 17;
+}
+
+export function formatCourtHourLabel(hour: string): string {
+  const h = Number(hour.split(":")[0]);
+  const suffix = h >= 12 ? "PM" : "AM";
+  const hr12 = h % 12 === 0 ? 12 : h % 12;
+  return `${hr12}:00 ${suffix}`;
+}
+
+export function buildInitialCourtState(): CourtState {
+  const now = new Date();
+  const keyFor = (offset: number, courtId: string) => {
+    const dt = new Date(now.getFullYear(), now.getMonth(), now.getDate() + offset);
+    return `${formatDateKey(dt)}__${courtId}`;
+  };
+
+  return {
+    dayRate: 450,
+    primeRate: 550,
+    slotStatuses: {
+      [keyFor(0, "court-1")]: {
+        "07:00": "booked",
+        "08:00": "booked",
+        "17:00": "pending",
+        "18:00": "booked",
+        "19:00": "booked",
+      },
+      [keyFor(0, "court-2")]: {
+        "09:00": "booked",
+        "18:00": "pending",
+        "20:00": "booked",
+      },
+      [keyFor(1, "court-1")]: {
+        "16:00": "pending",
+        "19:00": "booked",
+      },
+      [keyFor(1, "court-3")]: {
+        "17:00": "booked",
+        "18:00": "booked",
+      },
+    },
+    openPlay: {
+      title: "Evening Open-Play Queue",
+      hours: "6:00 PM – 9:00 PM",
+      feePerPlayer: 180,
+      cap: 16,
+      filled: 10,
+    },
+    equipment: [
+      {
+        id: "carbon-paddle",
+        name: "Carbon Paddle",
+        price: 100,
+        unit: "per paddle",
+        available: true,
+      },
+      {
+        id: "pro-ball-tube",
+        name: "Pro Ball Tube",
+        price: 80,
+        unit: "per tube (3 balls)",
+        available: true,
+      },
+    ],
+  };
+}
+

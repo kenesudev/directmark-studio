@@ -1,13 +1,15 @@
 import {
   INITIAL_CAFE_ITEMS,
   INITIAL_LOYALTY_PROFILES,
+  buildInitialCourtState,
   buildInitialResortState,
 } from "./mockData";
 import { isSupabaseConfigured, supabaseSelect, supabaseUpsert } from "./supabaseClient";
-import { CafeItem, LoyaltyProfile, ResortState } from "./types";
+import { CafeItem, CourtState, LoyaltyProfile, ResortState } from "./types";
 
 const CAFE_KEY = "directmark_cafe_items_v2";
 const RESORT_KEY = "directmark_resort_state_v2";
+const COURT_KEY = "directmark_court_state_v1";
 const LOYALTY_KEY = "directmark_cafe_loyalty_v1";
 
 function isBrowser(): boolean {
@@ -140,6 +142,58 @@ export function resetResortState(): ResortState {
   if (isBrowser()) {
     try {
       window.localStorage.setItem(RESORT_KEY, JSON.stringify(fresh));
+    } catch {
+      // ignore
+    }
+  }
+  return fresh;
+}
+
+/* ==================== COURT STATE ==================== */
+
+export function loadCourtStateSync(): CourtState {
+  const fallback = buildInitialCourtState();
+  if (!isBrowser()) return fallback;
+  try {
+    const raw = window.localStorage.getItem(COURT_KEY);
+    if (!raw) {
+      window.localStorage.setItem(COURT_KEY, JSON.stringify(fallback));
+      return fallback;
+    }
+    const parsed = JSON.parse(raw) as Partial<CourtState>;
+    if (!parsed || !parsed.slotStatuses || !parsed.openPlay || !parsed.equipment) {
+      return fallback;
+    }
+    return {
+      dayRate: parsed.dayRate ?? fallback.dayRate,
+      primeRate: parsed.primeRate ?? fallback.primeRate,
+      slotStatuses: parsed.slotStatuses,
+      openPlay: parsed.openPlay,
+      equipment: parsed.equipment,
+    };
+  } catch {
+    return fallback;
+  }
+}
+
+export function saveCourtState(state: CourtState): void {
+  if (isBrowser()) {
+    try {
+      window.localStorage.setItem(COURT_KEY, JSON.stringify(state));
+    } catch {
+      // ignore
+    }
+  }
+  if (isSupabaseConfigured()) {
+    void supabaseUpsert("court_state", [{ id: "lipa-rally", ...state }]);
+  }
+}
+
+export function resetCourtState(): CourtState {
+  const fresh = buildInitialCourtState();
+  if (isBrowser()) {
+    try {
+      window.localStorage.setItem(COURT_KEY, JSON.stringify(fresh));
     } catch {
       // ignore
     }

@@ -22,6 +22,7 @@ import {
 interface CheckoutSheetProps {
   isOpen: boolean;
   cart: CartItem[];
+  lang?: "en" | "tl";
   onClose: () => void;
   onUpdateQty: (cartId: string, delta: number) => void;
   onRemoveItem: (cartId: string) => void;
@@ -32,6 +33,7 @@ interface CheckoutSheetProps {
 export function CheckoutSheet({
   isOpen,
   cart,
+  lang = "en",
   onClose,
   onUpdateQty,
   onRemoveItem,
@@ -65,7 +67,9 @@ export function CheckoutSheet({
     })
     .join("\n");
 
-  const orderSlip = `==================================
+  const orderSlip = `${
+    lang === "tl" ? "Hi Kape Lipa! Narito po ang aming direct order:\n\n" : ""
+  }==================================
 *KAPE LIPA ROASTERY — ORDER SUMMARY*
 ==================================
 Order Type: ${orderType}

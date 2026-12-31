@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { IBM_Plex_Mono, Inter, Plus_Jakarta_Sans } from "next/font/google";
+import { buildOgImageUrl, getSiteOrigin } from "@/lib/siteUrl";
 import "./globals.css";
 
 const inter = Inter({
@@ -22,7 +23,16 @@ const ibmMono = IBM_Plex_Mono({
   display: "swap",
 });
 
+const defaultOg = buildOgImageUrl({
+  title: "Your direct mark online — verified, fast, and built to own.",
+  subtitle:
+    "Official websites, live availability calendars & direct ordering hubs for resorts, cafes, courts & local businesses.",
+  badge: "DIRECTMARK STUDIO",
+  theme: "light",
+});
+
 export const metadata: Metadata = {
+  metadataBase: new URL(getSiteOrigin()),
   title: "Directmark Studio — Your direct mark online",
   description:
     "Official websites, live availability calendars, and direct ordering tools for resorts, villas, cafes, and growing businesses — verified, fast, and built to own.",
@@ -33,6 +43,14 @@ export const metadata: Metadata = {
     type: "website",
     locale: "en_PH",
     siteName: "Directmark Studio",
+    images: [{ url: defaultOg, width: 1200, height: 630, alt: "Directmark Studio" }],
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: "Directmark Studio — Verified, Fast, and Built to Own",
+    description:
+      "Official websites, live availability calendars, and direct ordering tools — built to own with ₱0/mo mandatory fees.",
+    images: [defaultOg],
   },
 };
 

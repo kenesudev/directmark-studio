@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import {
   ArrowRight,
@@ -49,6 +49,56 @@ export function DirectmarkLanding() {
   const [openFaq, setOpenFaq] = useState<number | null>(0);
   const [toast, setToast] = useState<string | null>(null);
   const [shelfExpanded, setShelfExpanded] = useState(true);
+  const [showMobileBar, setShowMobileBar] = useState(false);
+
+  const heroRef = useRef<HTMLElement | null>(null);
+  const contactRef = useRef<HTMLElement | null>(null);
+  const footerRef = useRef<HTMLElement | null>(null);
+
+  useEffect(() => {
+    const heroEl = heroRef.current;
+    const contactEl = contactRef.current;
+    const footerEl = footerRef.current;
+    if (!heroEl) return;
+
+    let pastHero = false;
+    let inContactOrFooter = false;
+
+    const update = () => setShowMobileBar(pastHero && !inContactOrFooter);
+
+    const observer = new IntersectionObserver(
+      (entries) => {
+        for (const entry of entries) {
+          if (entry.target === heroEl) {
+            pastHero = !entry.isIntersecting && entry.boundingClientRect.top < 0;
+          }
+          if (entry.target === contactEl || entry.target === footerEl) {
+            if (entry.isIntersecting) {
+              inContactOrFooter = true;
+            } else {
+              const contactRect = contactEl?.getBoundingClientRect();
+              const footerRect = footerEl?.getBoundingClientRect();
+              const vh = window.innerHeight;
+              const contactVisible = Boolean(
+                contactRect && contactRect.top < vh && contactRect.bottom > 0
+              );
+              const footerVisible = Boolean(
+                footerRect && footerRect.top < vh && footerRect.bottom > 0
+              );
+              inContactOrFooter = contactVisible || footerVisible;
+            }
+          }
+        }
+        update();
+      },
+      { threshold: 0.05 }
+    );
+
+    observer.observe(heroEl);
+    if (contactEl) observer.observe(contactEl);
+    if (footerEl) observer.observe(footerEl);
+    return () => observer.disconnect();
+  }, []);
 
   // Newsletter state (RA 10173 unchecked by default)
   const [newsletterEmail, setNewsletterEmail] = useState("");
@@ -193,7 +243,7 @@ Package Interest: ${pkgInterest}${message.trim() ? `\nNotes: ${message.trim()}` 
 
       <main>
         {/* 2. Hero Section */}
-        <section className="border-b border-[#E5E5E3] bg-white">
+        <section ref={heroRef} className="border-b border-[#E5E5E3] bg-white">
           <div className="mx-auto max-w-6xl px-4 pb-16 pt-12 sm:px-6 sm:pb-24 sm:pt-16 lg:px-8 lg:pt-20">
             <div className="max-w-3xl">
               <div className="mb-6 inline-flex items-center gap-2 rounded-full border border-[#E5E5E3] bg-[#F9F9F8] px-3.5 py-1.5 text-xs font-medium text-[#0D0E0D]">
@@ -254,6 +304,26 @@ Package Interest: ${pkgInterest}${message.trim() ? `\nNotes: ${message.trim()}` 
                 </div>
               ))}
             </div>
+
+            {/* 3G/4G Provincial Speed Proof Strip */}
+            <div className="mt-4 flex flex-wrap items-center justify-between gap-x-6 gap-y-2 rounded-xl border border-[#E5E5E3] bg-white px-4 py-3 font-mono text-[11px] font-medium text-[#525252]">
+              <span className="inline-flex items-center gap-1.5 text-[#0D0E0D]">
+                <span className="h-1.5 w-1.5 rounded-full bg-[#15803D]" />
+                Sub-1s Mobile Load
+              </span>
+              <span className="inline-flex items-center gap-1.5">
+                <Zap className="h-3.5 w-3.5 text-[#15803D]" />
+                Built for 3G/4G Provincial Data
+              </span>
+              <span className="inline-flex items-center gap-1.5">
+                <Smartphone className="h-3.5 w-3.5 text-[#15803D]" />
+                Zero App Downloads
+              </span>
+              <span className="inline-flex items-center gap-1.5">
+                <Check className="h-3.5 w-3.5 text-[#15803D]" />
+                48px Thumb-Friendly Tap Targets
+              </span>
+            </div>
           </div>
         </section>
 
@@ -311,7 +381,7 @@ Package Interest: ${pkgInterest}${message.trim() ? `\nNotes: ${message.trim()}` 
                   Selected work &amp; live demos
                 </h2>
                 <p className="mt-2 text-sm leading-relaxed text-[#525252] sm:text-base">
-                  Explore both interactive concepts on your phone or desktop. Each showcase also includes a PIN-protected owner view so you can experience day-to-day updates firsthand.
+                  Explore all three interactive concepts on your phone or desktop. Each showcase also includes a PIN-protected owner view so you can experience day-to-day updates firsthand.
                 </p>
               </div>
               <Link
@@ -323,8 +393,8 @@ Package Interest: ${pkgInterest}${message.trim() ? `\nNotes: ${message.trim()}` 
               </Link>
             </div>
 
-            {/* Standardized Side-by-Side Hero Demo Cards */}
-            <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
+            {/* Standardized 3-Column Hero Demo Cards */}
+            <div className="grid grid-cols-1 gap-6 lg:grid-cols-3">
               {/* Casa Verde Private Villa */}
               <article className="flex flex-col overflow-hidden rounded-2xl border border-[#E5E5E3] bg-[#F9F9F8]">
                 <div className="relative aspect-[16/10] w-full overflow-hidden border-b border-[#E5E5E3] bg-white">
@@ -333,55 +403,60 @@ Package Interest: ${pkgInterest}${message.trim() ? `\nNotes: ${message.trim()}` 
                     alt="Casa Verde Private Villa concept showcase"
                     className="h-full w-full object-cover transition-transform duration-500 hover:scale-[1.02]"
                   />
-                  <span className="absolute left-4 top-4 inline-flex items-center gap-1.5 rounded-full border border-[#15803D]/25 bg-white/95 px-3 py-1 text-[11px] font-semibold text-[#15803D]">
-                    <ShieldCheck className="h-3.5 w-3.5" />
-                    Private Villa Showcase
+                  <span className="absolute left-3.5 top-3.5 inline-flex items-center gap-1.5 rounded-full border border-[#15803D]/25 bg-white/95 px-2.5 py-1 text-[10px] font-semibold text-[#15803D]">
+                    <ShieldCheck className="h-3 w-3" />
+                    Private Villa
                   </span>
                 </div>
 
-                <div className="flex flex-1 flex-col justify-between p-6 sm:p-7">
+                <div className="flex flex-1 flex-col justify-between p-5 sm:p-6">
                   <div>
-                    <p className="font-mono text-[11px] font-semibold uppercase tracking-wider text-[#525252]">
+                    <p className="font-mono text-[10px] font-semibold uppercase tracking-wider text-[#525252]">
                       Hospitality &amp; Staycations
                     </p>
-                    <h3 className="mt-1 font-display text-2xl font-bold tracking-tight text-[#0D0E0D]">
+                    <h3 className="mt-1 font-display text-xl font-bold tracking-tight text-[#0D0E0D]">
                       Casa Verde Private Villa
                     </h3>
-                    <p className="mt-2.5 text-sm leading-relaxed text-[#525252]">
-                      Interactive Day-Tour, Night-Swim, 22-Hr Overnight, and Cottage calendar paired with an Official Verified Booking Hub modal, Open / On Hold / Booked dots, and Wi-Fi room guidebook.
+                    <p className="mt-2 text-xs leading-relaxed text-[#525252]">
+                      Day-Tour, Night-Swim, 22-Hr Overnight &amp; Cottage calendar, Official Verified Hub, Open / On Hold / Booked dots &amp; EN/Taglish mode.
                     </p>
 
-                    <div className="mt-4 flex flex-wrap gap-1.5">
-                      {[
-                        "Slot Calendar",
-                        "On Hold / Booked",
-                        "Verified Booking Hub",
-                        "Room Guidebook",
-                      ].map((tag) => (
-                        <span
-                          key={tag}
-                          className="rounded-md border border-[#E5E5E3] bg-white px-2.5 py-1 text-[11px] font-medium text-[#0D0E0D]"
-                        >
-                          {tag}
-                        </span>
-                      ))}
+                    <div className="mt-3.5 flex flex-wrap gap-1.5">
+                      {["Slot Calendar", "Verified Hub", "Guidebook", "EN | Taglish"].map(
+                        (tag) => (
+                          <span
+                            key={tag}
+                            className="rounded-md border border-[#E5E5E3] bg-white px-2 py-0.5 text-[10px] font-medium text-[#0D0E0D]"
+                          >
+                            {tag}
+                          </span>
+                        )
+                      )}
                     </div>
                   </div>
 
-                  <div className="mt-7 space-y-2.5">
+                  <div className="mt-6 space-y-2">
                     <Link
                       href="/demo/resort"
-                      className="inline-flex h-12 w-full items-center justify-center gap-2 rounded-full bg-[#15803D] px-6 text-sm font-semibold text-white transition-colors hover:bg-[#166534]"
+                      className="inline-flex h-12 w-full items-center justify-center gap-2 rounded-full bg-[#15803D] px-5 text-xs font-semibold text-white transition-colors hover:bg-[#166534]"
                     >
                       <span>Open Live Resort Demo</span>
                       <ArrowUpRight className="h-4 w-4" />
                     </Link>
-                    <Link
-                      href="/demo/resort/admin"
-                      className="inline-flex w-full items-center justify-center py-1 text-xs font-medium text-[#525252] underline-offset-4 hover:text-[#0D0E0D] hover:underline"
-                    >
-                      Preview Owner Controls (PIN: 1234) →
-                    </Link>
+                    <div className="flex flex-col items-center gap-1 pt-0.5">
+                      <Link
+                        href="/demo/resort/admin"
+                        className="text-[11px] font-medium text-[#525252] underline-offset-4 hover:text-[#0D0E0D] hover:underline"
+                      >
+                        Preview Owner Controls (PIN: 1234) →
+                      </Link>
+                      <Link
+                        href="/work/casa-verde-villa"
+                        className="font-mono text-[10px] font-semibold text-[#15803D] underline-offset-4 hover:underline"
+                      >
+                        Read Concept Blueprint →
+                      </Link>
+                    </div>
                   </div>
                 </div>
               </article>
@@ -394,51 +469,106 @@ Package Interest: ${pkgInterest}${message.trim() ? `\nNotes: ${message.trim()}` 
                     alt="Kape Lipa Roastery mobile QR menu showcase"
                     className="h-full w-full object-cover transition-transform duration-500 hover:scale-[1.02]"
                   />
-                  <span className="absolute left-4 top-4 rounded-full border border-[#E5E5E3] bg-white/95 px-3 py-1 text-[11px] font-semibold text-[#0D0E0D]">
-                    Food &amp; Beverage Showcase
+                  <span className="absolute left-3.5 top-3.5 rounded-full border border-[#E5E5E3] bg-white/95 px-2.5 py-1 text-[10px] font-semibold text-[#0D0E0D]">
+                    Cafe &amp; Orders
                   </span>
                 </div>
 
-                <div className="flex flex-1 flex-col justify-between p-6 sm:p-7">
+                <div className="flex flex-1 flex-col justify-between p-5 sm:p-6">
                   <div>
-                    <p className="font-mono text-[11px] font-semibold uppercase tracking-wider text-[#525252]">
+                    <p className="font-mono text-[10px] font-semibold uppercase tracking-wider text-[#525252]">
                       Specialty Cafe &amp; Direct Orders
                     </p>
-                    <h3 className="mt-1 font-display text-2xl font-bold tracking-tight text-[#0D0E0D]">
+                    <h3 className="mt-1 font-display text-xl font-bold tracking-tight text-[#0D0E0D]">
                       Kape Lipa Roastery
                     </h3>
-                    <p className="mt-2.5 text-sm leading-relaxed text-[#525252]">
-                      Mobile-first QR menu with distinct photography for every drink &amp; pastry, milk/sweetness customizer (oat included where listed), digital loyalty stamp card, and Messenger/Viber order summary.
+                    <p className="mt-2 text-xs leading-relaxed text-[#525252]">
+                      Mobile QR menu with 9 distinct photos, drink customizer (oat included where listed), digital loyalty stamp card &amp; EN/Taglish mode.
                     </p>
 
-                    <div className="mt-4 flex flex-wrap gap-1.5">
-                      {[
-                        "QR Menu",
-                        "Drink Customizer",
-                        "Loyalty Stamp Card",
-                        "Messenger / Viber Slip",
-                      ].map((tag) => (
-                        <span
-                          key={tag}
-                          className="rounded-md border border-[#E5E5E3] bg-white px-2.5 py-1 text-[11px] font-medium text-[#0D0E0D]"
-                        >
-                          {tag}
-                        </span>
-                      ))}
+                    <div className="mt-3.5 flex flex-wrap gap-1.5">
+                      {["QR Menu", "Customizer", "Loyalty Card", "EN | Taglish"].map(
+                        (tag) => (
+                          <span
+                            key={tag}
+                            className="rounded-md border border-[#E5E5E3] bg-white px-2 py-0.5 text-[10px] font-medium text-[#0D0E0D]"
+                          >
+                            {tag}
+                          </span>
+                        )
+                      )}
                     </div>
                   </div>
 
-                  <div className="mt-7 space-y-2.5">
+                  <div className="mt-6 space-y-2">
                     <Link
                       href="/demo/cafe"
-                      className="inline-flex h-12 w-full items-center justify-center gap-2 rounded-full bg-[#0D0E0D] px-6 text-sm font-semibold text-white transition-colors hover:bg-[#1F201F]"
+                      className="inline-flex h-12 w-full items-center justify-center gap-2 rounded-full bg-[#0D0E0D] px-5 text-xs font-semibold text-white transition-colors hover:bg-[#1F201F]"
                     >
                       <span>Open Live Cafe Demo</span>
                       <ArrowUpRight className="h-4 w-4" />
                     </Link>
                     <Link
                       href="/demo/cafe/admin"
-                      className="inline-flex w-full items-center justify-center py-1 text-xs font-medium text-[#525252] underline-offset-4 hover:text-[#0D0E0D] hover:underline"
+                      className="inline-flex w-full items-center justify-center pt-0.5 text-[11px] font-medium text-[#525252] underline-offset-4 hover:text-[#0D0E0D] hover:underline"
+                    >
+                      Preview Owner Controls (PIN: 1234) →
+                    </Link>
+                  </div>
+                </div>
+              </article>
+
+              {/* Lipa Rally Court Club */}
+              <article className="flex flex-col overflow-hidden rounded-2xl border border-[#E5E5E3] bg-[#F9F9F8]">
+                <div className="relative aspect-[16/10] w-full overflow-hidden border-b border-[#E5E5E3] bg-white">
+                  <img
+                    src="/assets/court-hero.jpg"
+                    alt="Lipa Rally Court Club covered pickleball showcase"
+                    className="h-full w-full object-cover transition-transform duration-500 hover:scale-[1.02]"
+                  />
+                  <span className="absolute left-3.5 top-3.5 inline-flex items-center gap-1.5 rounded-full border border-[#15803D]/25 bg-white/95 px-2.5 py-1 text-[10px] font-semibold text-[#15803D]">
+                    <ShieldCheck className="h-3 w-3" />
+                    Sports Court
+                  </span>
+                </div>
+
+                <div className="flex flex-1 flex-col justify-between p-5 sm:p-6">
+                  <div>
+                    <p className="font-mono text-[10px] font-semibold uppercase tracking-wider text-[#525252]">
+                      Pickleball &amp; Multi-Use Courts
+                    </p>
+                    <h3 className="mt-1 font-display text-xl font-bold tracking-tight text-[#0D0E0D]">
+                      Lipa Rally Court Club
+                    </h3>
+                    <p className="mt-2 text-xs leading-relaxed text-[#525252]">
+                      Hourly covered court reservations (Day/Prime rates), live Open-Play queue, paddle &amp; ball add-ons &amp; EN/Taglish mode.
+                    </p>
+
+                    <div className="mt-3.5 flex flex-wrap gap-1.5">
+                      {["Hourly Slots", "Open-Play Queue", "Gear Rentals", "EN | Taglish"].map(
+                        (tag) => (
+                          <span
+                            key={tag}
+                            className="rounded-md border border-[#E5E5E3] bg-white px-2 py-0.5 text-[10px] font-medium text-[#0D0E0D]"
+                          >
+                            {tag}
+                          </span>
+                        )
+                      )}
+                    </div>
+                  </div>
+
+                  <div className="mt-6 space-y-2">
+                    <Link
+                      href="/demo/court"
+                      className="inline-flex h-12 w-full items-center justify-center gap-2 rounded-full bg-[#15803D] px-5 text-xs font-semibold text-white transition-colors hover:bg-[#166534]"
+                    >
+                      <span>Open Live Court Demo</span>
+                      <ArrowUpRight className="h-4 w-4" />
+                    </Link>
+                    <Link
+                      href="/demo/court/admin"
+                      className="inline-flex w-full items-center justify-center pt-0.5 text-[11px] font-medium text-[#525252] underline-offset-4 hover:text-[#0D0E0D] hover:underline"
                     >
                       Preview Owner Controls (PIN: 1234) →
                     </Link>
@@ -1100,7 +1230,7 @@ Package Interest: ${pkgInterest}${message.trim() ? `\nNotes: ${message.trim()}` 
                     value={newsletterEmail}
                     onChange={(e) => setNewsletterEmail(e.target.value)}
                     placeholder="you@yourbusiness.com"
-                    className="h-12 flex-1 rounded-full border border-[#E5E5E3] bg-white px-5 text-sm text-[#0D0E0D] placeholder:text-[#737373] focus:border-[#0D0E0D] focus:outline-none"
+                    className="h-12 flex-1 rounded-full border border-[#E5E5E3] bg-white px-5 text-base text-[#0D0E0D] placeholder:text-[#737373] focus:border-[#0D0E0D] focus:outline-none sm:text-sm"
                   />
                   <button
                     type="submit"
@@ -1158,6 +1288,7 @@ Package Interest: ${pkgInterest}${message.trim() ? `\nNotes: ${message.trim()}` 
 
         {/* 11. Contact & Project Inquiry Section */}
         <section
+          ref={contactRef}
           id="contact"
           className="scroll-mt-16 border-b border-[#E5E5E3] bg-[#F9F9F8] py-16 sm:py-20"
         >
@@ -1272,7 +1403,7 @@ Package Interest: ${pkgInterest}${message.trim() ? `\nNotes: ${message.trim()}` 
                             value={bizName}
                             onChange={(e) => setBizName(e.target.value)}
                             placeholder="e.g., Solis Private Villa"
-                            className="h-12 w-full rounded-xl border border-[#E5E5E3] bg-[#F9F9F8] px-3.5 text-sm text-[#0D0E0D] placeholder:text-[#737373] focus:border-[#0D0E0D] focus:bg-white focus:outline-none"
+                            className="h-12 w-full rounded-xl border border-[#E5E5E3] bg-[#F9F9F8] px-3.5 text-base text-[#0D0E0D] placeholder:text-[#737373] focus:border-[#0D0E0D] focus:bg-white focus:outline-none sm:text-sm"
                           />
                         </div>
                         <div>
@@ -1286,7 +1417,7 @@ Package Interest: ${pkgInterest}${message.trim() ? `\nNotes: ${message.trim()}` 
                             id="inq-type"
                             value={bizType}
                             onChange={(e) => setBizType(e.target.value)}
-                            className="h-12 w-full rounded-xl border border-[#E5E5E3] bg-[#F9F9F8] px-3 text-sm text-[#0D0E0D] focus:border-[#0D0E0D] focus:bg-white focus:outline-none"
+                            className="h-12 w-full rounded-xl border border-[#E5E5E3] bg-[#F9F9F8] px-3 text-base text-[#0D0E0D] focus:border-[#0D0E0D] focus:bg-white focus:outline-none sm:text-sm"
                           >
                             <option>Private Resort / Pool Villa</option>
                             <option>Airbnb / Staycation</option>
@@ -1311,7 +1442,7 @@ Package Interest: ${pkgInterest}${message.trim() ? `\nNotes: ${message.trim()}` 
                             value={socialLink}
                             onChange={(e) => setSocialLink(e.target.value)}
                             placeholder="facebook.com/yourpage"
-                            className="h-12 w-full rounded-xl border border-[#E5E5E3] bg-[#F9F9F8] px-3.5 text-sm text-[#0D0E0D] placeholder:text-[#737373] focus:border-[#0D0E0D] focus:bg-white focus:outline-none"
+                            className="h-12 w-full rounded-xl border border-[#E5E5E3] bg-[#F9F9F8] px-3.5 text-base text-[#0D0E0D] placeholder:text-[#737373] focus:border-[#0D0E0D] focus:bg-white focus:outline-none sm:text-sm"
                           />
                         </div>
                         <div>
@@ -1328,7 +1459,7 @@ Package Interest: ${pkgInterest}${message.trim() ? `\nNotes: ${message.trim()}` 
                             value={contactInfo}
                             onChange={(e) => setContactInfo(e.target.value)}
                             placeholder="email or 09XX-XXX-XXXX"
-                            className="h-12 w-full rounded-xl border border-[#E5E5E3] bg-[#F9F9F8] px-3.5 text-sm text-[#0D0E0D] placeholder:text-[#737373] focus:border-[#0D0E0D] focus:bg-white focus:outline-none"
+                            className="h-12 w-full rounded-xl border border-[#E5E5E3] bg-[#F9F9F8] px-3.5 text-base text-[#0D0E0D] placeholder:text-[#737373] focus:border-[#0D0E0D] focus:bg-white focus:outline-none sm:text-sm"
                           />
                         </div>
                       </div>
@@ -1344,7 +1475,7 @@ Package Interest: ${pkgInterest}${message.trim() ? `\nNotes: ${message.trim()}` 
                           id="inq-pkg"
                           value={pkgInterest}
                           onChange={(e) => setPkgInterest(e.target.value)}
-                          className="h-12 w-full rounded-xl border border-[#E5E5E3] bg-[#F9F9F8] px-3 text-sm text-[#0D0E0D] focus:border-[#0D0E0D] focus:bg-white focus:outline-none"
+                          className="h-12 w-full rounded-xl border border-[#E5E5E3] bg-[#F9F9F8] px-3 text-base text-[#0D0E0D] focus:border-[#0D0E0D] focus:bg-white focus:outline-none sm:text-sm"
                         >
                           {STUDIO_PRICING_TIERS.map((tier) => {
                             const label = `${tier.name} (${tier.priceRange})`;
@@ -1373,7 +1504,7 @@ Package Interest: ${pkgInterest}${message.trim() ? `\nNotes: ${message.trim()}` 
                           value={message}
                           onChange={(e) => setMessage(e.target.value)}
                           placeholder="Share any goals, launch date, or features you'd love to see..."
-                          className="w-full rounded-xl border border-[#E5E5E3] bg-[#F9F9F8] p-3.5 text-sm text-[#0D0E0D] placeholder:text-[#737373] focus:border-[#0D0E0D] focus:bg-white focus:outline-none"
+                          className="w-full rounded-xl border border-[#E5E5E3] bg-[#F9F9F8] p-3.5 text-base text-[#0D0E0D] placeholder:text-[#737373] focus:border-[#0D0E0D] focus:bg-white focus:outline-none sm:text-sm"
                         />
                       </div>
 
@@ -1468,7 +1599,10 @@ Package Interest: ${pkgInterest}${message.trim() ? `\nNotes: ${message.trim()}` 
       </main>
 
       {/* 12. Dark Editorial Footer */}
-      <footer className="relative overflow-hidden bg-[#0D0E0D] pb-24 pt-14 text-white md:pb-12">
+      <footer
+        ref={footerRef}
+        className="relative overflow-hidden bg-[#0D0E0D] pb-24 pt-14 text-white md:pb-12"
+      >
         <div className="relative z-10 mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
           <div className="grid grid-cols-1 gap-10 border-b border-white/15 pb-12 md:grid-cols-12">
             <div className="md:col-span-4">
@@ -1517,8 +1651,14 @@ Package Interest: ${pkgInterest}${message.trim() ? `\nNotes: ${message.trim()}` 
                 </h3>
                 <ul className="mt-3.5 space-y-2.5 text-sm text-white/80">
                   <li>
-                    <a href={`mailto:${STUDIO_CONFIG.email}`} className="break-all hover:text-white">
-                      {STUDIO_CONFIG.email}
+                    <a
+                      href={`mailto:${STUDIO_CONFIG.email}`}
+                      className="block hover:text-white"
+                    >
+                      <span className="font-semibold text-white">Email Studio</span>
+                      <span className="mt-0.5 block break-words text-[11px] leading-snug text-white/60">
+                        {STUDIO_CONFIG.email}
+                      </span>
                     </a>
                   </li>
                   <li>
@@ -1544,7 +1684,7 @@ Package Interest: ${pkgInterest}${message.trim() ? `\nNotes: ${message.trim()}` 
 
           <div className="mt-8 space-y-3 text-xs leading-relaxed text-white/55">
             <p className="max-w-4xl">
-              Casa Verde Private Villa and Kape Lipa Roastery are fictional concept demonstrations created by Directmark Studio to illustrate booking and ordering experiences. All sample rates, schedules, and details are illustrative only.
+              Casa Verde Private Villa, Kape Lipa Roastery, and Lipa Rally Court Club are fictional concept demonstrations created by Directmark Studio to illustrate booking and ordering experiences. All sample rates, schedules, and details are illustrative only.
             </p>
             <p className="text-white/70">
               © 2026 {STUDIO_CONFIG.name}. All rights reserved.
@@ -1558,20 +1698,27 @@ Package Interest: ${pkgInterest}${message.trim() ? `\nNotes: ${message.trim()}` 
         />
       </footer>
 
-      {/* Mobile Sticky Bottom Action Bar */}
-      <div className="fixed inset-x-0 bottom-0 z-30 border-t border-[#E5E5E3] bg-white/95 px-4 py-2.5 backdrop-blur-sm md:hidden">
-        <div className="flex items-center gap-2.5">
-          <a
-            href="#work"
-            className="flex h-12 flex-1 items-center justify-center rounded-full border border-[#0D0E0D] bg-white text-xs font-semibold text-[#0D0E0D]"
-          >
-            Explore Demos
-          </a>
+      {/* Viewport-Aware Floating Mobile Quick-Inquiry Bar */}
+      <div
+        className={`fixed inset-x-0 bottom-0 z-30 border-t border-[#E5E5E3] bg-white/95 px-4 py-2.5 backdrop-blur-sm transition-transform duration-200 lg:hidden ${
+          showMobileBar ? "translate-y-0" : "pointer-events-none translate-y-full"
+        }`}
+        aria-hidden={!showMobileBar}
+      >
+        <div className="flex items-center justify-between gap-3">
+          <div className="min-w-0">
+            <p className="truncate font-display text-xs font-bold text-[#0D0E0D]">
+              Free Custom Preview
+            </p>
+            <p className="font-mono text-[10px] font-semibold text-[#15803D]">
+              ₱0/mo mandatory fees
+            </p>
+          </div>
           <a
             href="#contact"
-            className="flex h-12 flex-[1.25] items-center justify-center gap-1.5 rounded-full bg-[#15803D] text-xs font-semibold text-white"
+            className="inline-flex h-12 shrink-0 items-center justify-center gap-1.5 rounded-full bg-[#15803D] px-5 text-xs font-semibold text-white transition-colors hover:bg-[#166534]"
           >
-            <span>Free Preview</span>
+            <span>Request Preview</span>
             <ArrowRight className="h-3.5 w-3.5" />
           </a>
         </div>

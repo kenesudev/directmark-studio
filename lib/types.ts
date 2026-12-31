@@ -83,3 +83,47 @@ export interface ResortState {
   pendingBookings: ResortBookingsMap;
   verifiedPaymentAccount: VerifiedPaymentAccount;
 }
+
+/* ==================== SPORTS COURT DEMO ==================== */
+
+export type CourtId = "court-1" | "court-2" | "court-3";
+
+export type CourtSlotStatus = "available" | "pending" | "booked";
+
+export interface CourtDefinition {
+  id: CourtId;
+  name: string;
+  shortName: string;
+  surface: string;
+  type: string;
+}
+
+export interface CourtEquipmentItem {
+  id: string;
+  name: string;
+  price: number;
+  unit: string;
+  available: boolean;
+}
+
+export interface OpenPlaySession {
+  title: string;
+  hours: string;
+  feePerPlayer: number;
+  cap: number;
+  filled: number;
+}
+
+/**
+ * Key format: `${YYYY-MM-DD}__${courtId}` -> Record<hourString e.g. "17:00", status>
+ */
+export type CourtSlotMap = Record<string, Record<string, CourtSlotStatus>>;
+
+export interface CourtState {
+  dayRate: number;
+  primeRate: number;
+  slotStatuses: CourtSlotMap;
+  openPlay: OpenPlaySession;
+  equipment: CourtEquipmentItem[];
+}
+

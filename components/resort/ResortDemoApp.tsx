@@ -12,6 +12,7 @@ import {
   Users,
 } from "lucide-react";
 import { DemoBanner } from "@/components/ui/DemoBanner";
+import { DemoLang, LangToggle } from "@/components/ui/LangToggle";
 import { Toast } from "@/components/ui/Toast";
 import { SlotCalendar } from "@/components/resort/SlotCalendar";
 import { VerifiedSlipModal } from "@/components/resort/VerifiedSlipModal";
@@ -44,6 +45,7 @@ export function ResortDemoApp() {
   const [selectedSlotId, setSelectedSlotId] = useState<ResortSlotType>("day_tour");
   const [guests, setGuests] = useState(12);
   const [selectedAddOnIds, setSelectedAddOnIds] = useState<string[]>([]);
+  const [lang, setLang] = useState<DemoLang>("en");
   const [slipOpen, setSlipOpen] = useState(false);
   const [toast, setToast] = useState<string | null>(null);
 
@@ -152,9 +154,16 @@ export function ResortDemoApp() {
 
           <div className="mt-6 flex flex-col justify-between gap-4 md:flex-row md:items-end">
             <div>
-              <div className="mb-2.5 inline-flex items-center gap-1.5 rounded-full border border-[#15803D]/25 bg-white px-3 py-1 font-mono text-[10px] font-bold uppercase tracking-wider text-[#15803D]">
-                <ShieldCheck className="h-3.5 w-3.5" />
-                <span>Official Verified Direct Hub</span>
+              <div className="mb-2.5 flex flex-wrap items-center gap-2.5">
+                <span className="inline-flex items-center gap-1.5 rounded-full border border-[#15803D]/25 bg-white px-3 py-1 font-mono text-[10px] font-bold uppercase tracking-wider text-[#15803D]">
+                  <ShieldCheck className="h-3.5 w-3.5" />
+                  <span>
+                    {lang === "tl"
+                      ? "Verified Official Direct Hub"
+                      : "Official Verified Direct Hub"}
+                  </span>
+                </span>
+                <LangToggle value={lang} onChange={setLang} />
               </div>
               <h1 className="font-display text-3xl font-extrabold tracking-tight text-[#0D0E0D] sm:text-4xl">
                 Casa Verde Private Villa
@@ -198,7 +207,7 @@ export function ResortDemoApp() {
             }`}
           >
             <Calendar className="h-4 w-4" />
-            <span>Book Direct</span>
+            <span>{lang === "tl" ? "Mag-Book Direct" : "Book Direct"}</span>
           </button>
           <button
             type="button"
@@ -210,8 +219,12 @@ export function ResortDemoApp() {
             }`}
           >
             <BookOpen className="h-4 w-4 shrink-0" />
-            <span className="sm:hidden">Guidebook (-10%)</span>
-            <span className="hidden sm:inline">Guest Guidebook (Save 10%)</span>
+            <span className="sm:hidden">
+              {lang === "tl" ? "Gabay (-10%)" : "Guidebook (-10%)"}
+            </span>
+            <span className="hidden sm:inline">
+              {lang === "tl" ? "Guest Guidebook (-10% Direct)" : "Guest Guidebook (Save 10%)"}
+            </span>
           </button>
         </div>
       </div>
@@ -330,11 +343,11 @@ export function ResortDemoApp() {
 
             <div className="space-y-4 lg:col-span-5">
               <div className="rounded-2xl border border-[#E5E5E3] bg-white p-5 sm:p-6">
-                <p className="font-mono text-[10px] font-semibold uppercase tracking-wider text-[#15803D]">
-                  Step 3 · Instant Quote &amp; Deposit
+                  <p className="font-mono text-[10px] font-semibold uppercase tracking-wider text-[#15803D]">
+                  {lang === "tl" ? "Step 3 · Instant Quote" : "Step 3 · Instant Quote & Deposit"}
                 </p>
                 <h3 className="mt-0.5 font-display text-xl font-bold text-[#0D0E0D]">
-                  Direct Rate Calculator
+                  {lang === "tl" ? "Kalkulador ng Rate" : "Direct Rate Calculator"}
                 </h3>
 
                 <div className="mt-5 flex items-center justify-between rounded-xl border border-[#E5E5E3] bg-[#F9F9F8] p-3.5">
@@ -465,10 +478,16 @@ export function ResortDemoApp() {
                   <ShieldCheck className="h-4 w-4" />
                   <span>
                     {selectedSlotBooked
-                      ? "All Slots Booked on This Date"
+                      ? lang === "tl"
+                        ? "Puno na ang Petsang Ito"
+                        : "All Slots Booked on This Date"
                       : selectedSlotPending
-                        ? "Inquire / Waitlist This Slot"
-                        : "Get Verified Booking Slip"}
+                        ? lang === "tl"
+                          ? "Mag-inquire / Waitlist sa Slot"
+                          : "Inquire / Waitlist This Slot"
+                        : lang === "tl"
+                          ? "Kunin ang Verified Booking Slip"
+                          : "Get Verified Booking Slip"}
                   </span>
                 </button>
 
@@ -523,6 +542,7 @@ export function ResortDemoApp() {
         totalAmount={totalAmount}
         downpayment={downpayment}
         verifiedPaymentAccount={resortState.verifiedPaymentAccount}
+        lang={lang}
         onClose={() => setSlipOpen(false)}
         onNotify={(msg) => setToast(msg)}
       />
