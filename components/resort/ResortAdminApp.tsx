@@ -451,12 +451,23 @@ export function ResortAdminApp() {
                         </span>
                         <input
                           id={`rate-${slot.id}`}
-                          type="number"
-                          min={0}
-                          step={100}
-                          value={resortState.rates[slot.id]}
-                          onChange={(e) => updateRate(slot.id, e.target.value)}
-                          className="h-10 w-28 rounded-xl border border-[#E5E5E3] bg-[#F9F9F8] px-2.5 font-mono text-sm font-bold text-[#0D0E0D] focus:border-[#0D0E0D] focus:bg-white focus:outline-none"
+                          type="text"
+                          inputMode="numeric"
+                          value={
+                            resortState.rates[slot.id] === 0
+                              ? ""
+                              : String(resortState.rates[slot.id])
+                          }
+                          onChange={(e) => {
+                            const raw = e.target.value.replace(/[^\d]/g, "");
+                            updateRate(slot.id, raw === "" ? "0" : raw);
+                          }}
+                          onBlur={(e) => {
+                            const num = Math.max(0, Math.min(250000, Number(e.target.value) || 0));
+                            updateRate(slot.id, String(num));
+                          }}
+                          placeholder="0"
+                          className="h-11 w-28 rounded-xl border border-[#E5E5E3] bg-[#F9F9F8] px-2.5 font-mono text-base font-bold tabular-nums text-[#0D0E0D] focus:border-[#0D0E0D] focus:bg-white focus:outline-none sm:text-sm"
                         />
                       </div>
                     </div>
@@ -474,14 +485,23 @@ export function ResortAdminApp() {
                       </span>
                       <input
                         id="rate-extra-pax"
-                        type="number"
-                        min={0}
-                        step={50}
-                        value={resortState.rates.extraPaxRate}
-                        onChange={(e) =>
-                          updateRate("extraPaxRate", e.target.value)
+                        type="text"
+                        inputMode="numeric"
+                        value={
+                          resortState.rates.extraPaxRate === 0
+                            ? ""
+                            : String(resortState.rates.extraPaxRate)
                         }
-                        className="h-10 w-28 rounded-xl border border-[#E5E5E3] bg-[#F9F9F8] px-2.5 font-mono text-sm font-bold text-[#0D0E0D] focus:border-[#0D0E0D] focus:bg-white focus:outline-none"
+                        onChange={(e) => {
+                          const raw = e.target.value.replace(/[^\d]/g, "");
+                          updateRate("extraPaxRate", raw === "" ? "0" : raw);
+                        }}
+                        onBlur={(e) => {
+                          const num = Math.max(0, Math.min(50000, Number(e.target.value) || 0));
+                          updateRate("extraPaxRate", String(num));
+                        }}
+                        placeholder="0"
+                        className="h-11 w-28 rounded-xl border border-[#E5E5E3] bg-[#F9F9F8] px-2.5 font-mono text-base font-bold tabular-nums text-[#0D0E0D] focus:border-[#0D0E0D] focus:bg-white focus:outline-none sm:text-sm"
                       />
                     </div>
                   </div>

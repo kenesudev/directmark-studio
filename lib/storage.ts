@@ -7,7 +7,7 @@ import {
 import { isSupabaseConfigured, supabaseSelect, supabaseUpsert } from "./supabaseClient";
 import { CafeItem, CourtState, LoyaltyProfile, ResortState } from "./types";
 
-const CAFE_KEY = "directmark_cafe_items_v2";
+const CAFE_KEY = "directmark_cafe_items_v3";
 const RESORT_KEY = "directmark_resort_state_v2";
 const COURT_KEY = "directmark_court_state_v1";
 const LOYALTY_KEY = "directmark_cafe_loyalty_v1";

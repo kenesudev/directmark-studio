@@ -54,7 +54,7 @@ const COPY = {
     playerName: "Player / Group Name",
     playerPhone: "Mobile / Viber Number",
     noHours: "Tap one or more open hours to calculate your total.",
-    sendMessenger: "Send Slip via Messenger",
+    sendMessenger: "Send via Messenger",
     sendViber: "Chat on Viber",
     slipHeader: "LIPA RALLY COURT CLUB — COURT BOOKING SLIP",
     spotsLeft: "spots left",
@@ -82,7 +82,7 @@ const COPY = {
     playerName: "Pangalan / Grupo",
     playerPhone: "Mobile / Viber Number",
     noHours: "Pindutin ang bakanteng oras para makita ang kabuuang rate.",
-    sendMessenger: "I-send sa Messenger",
+    sendMessenger: "I-send (Messenger)",
     sendViber: "Chat sa Viber",
     slipHeader: "LIPA RALLY COURT CLUB — KUMPIRMADONG BOOKING SLIP",
     spotsLeft: "slot na lang",
@@ -506,9 +506,11 @@ Direct inquiry — staff will confirm your slot shortly.`;
                   <h3 className="mt-2 font-display text-lg font-bold text-[#0D0E0D]">
                     {courtState.openPlay.title}
                   </h3>
-                  <p className="mt-0.5 flex items-center gap-1.5 text-xs text-[#525252]">
-                    <Clock className="h-3.5 w-3.5 text-[#15803D]" />
-                    {courtState.openPlay.hours} · {t.openPlaySub}
+                  <p className="mt-1 flex items-start gap-1.5 text-xs leading-relaxed text-[#525252]">
+                    <Clock className="mt-0.5 h-3.5 w-3.5 shrink-0 text-[#15803D]" />
+                    <span>
+                      {courtState.openPlay.hours} · {t.openPlaySub}
+                    </span>
                   </p>
                 </div>
                 <div className="shrink-0 rounded-xl border border-[#15803D]/25 bg-white px-3.5 py-2 text-center">
@@ -709,17 +711,17 @@ Direct inquiry — staff will confirm your slot shortly.`;
                 <button
                   type="button"
                   onClick={handleSendCourtSlip}
-                  className="inline-flex h-12 items-center justify-center gap-2 rounded-full bg-[#15803D] px-4 text-xs font-semibold text-white transition-colors hover:bg-[#166534]"
+                  className="inline-flex h-12 items-center justify-center gap-1.5 whitespace-nowrap rounded-full bg-[#15803D] px-4 text-xs font-semibold text-white transition-all duration-150 ease-editorial hover:bg-[#166534] active:scale-[0.98]"
                 >
-                  <MessageCircle className="h-4 w-4" />
+                  <MessageCircle className="h-4 w-4 shrink-0" />
                   <span>{t.sendMessenger}</span>
-                  <ExternalLink className="h-3.5 w-3.5 opacity-80" />
+                  <ExternalLink className="h-3.5 w-3.5 shrink-0 opacity-80" />
                 </button>
                 <a
                   href={buildViberChatUrl(STUDIO_CONFIG.viberNumber)}
-                  className="inline-flex h-12 items-center justify-center gap-2 rounded-full border border-[#0D0E0D] bg-white px-4 text-xs font-semibold text-[#0D0E0D] hover:bg-[#F9F9F8]"
+                  className="inline-flex h-12 items-center justify-center gap-1.5 whitespace-nowrap rounded-full border border-[#0D0E0D] bg-white px-4 text-xs font-semibold text-[#0D0E0D] transition-all duration-150 ease-editorial hover:bg-[#F9F9F8] active:scale-[0.98]"
                 >
-                  <Phone className="h-4 w-4" />
+                  <Phone className="h-4 w-4 shrink-0" />
                   <span>{t.sendViber}</span>
                 </a>
               </div>

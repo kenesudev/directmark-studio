@@ -81,7 +81,7 @@ export function SavingsCalculator() {
                 Monthly Direct-Convertible{" "}
                 {vertical === "resort" ? "Bookings" : "Orders"}
               </label>
-              <span className="font-mono text-sm font-bold text-[#0D0E0D]">
+              <span className="font-mono text-sm font-bold tabular-nums text-[#0D0E0D]">
                 {monthlyCount} / mo
               </span>
             </div>
@@ -109,7 +109,7 @@ export function SavingsCalculator() {
               >
                 Average {vertical === "resort" ? "Booking Rate" : "Order Ticket"}
               </label>
-              <span className="font-mono text-sm font-bold text-[#0D0E0D]">
+              <span className="font-mono text-sm font-bold tabular-nums text-[#0D0E0D]">
                 {formatPHP(ticketSize)}
               </span>
             </div>
@@ -136,13 +136,13 @@ export function SavingsCalculator() {
               <span className="text-xs font-medium text-[#525252]">
                 Est. Annual Commission Lost
               </span>
-              <span className="font-mono text-2xl font-bold text-[#0D0E0D]">
+              <span className="font-mono text-2xl font-bold tabular-nums text-[#0D0E0D]">
                 {formatPHP(annualCommission)}
               </span>
             </div>
             <div className="flex items-baseline justify-between text-xs">
               <span className="text-[#525252]">Monthly Fees Surrendered</span>
-              <span className="font-mono font-semibold text-[#0D0E0D]">
+              <span className="font-mono font-semibold tabular-nums text-[#0D0E0D]">
                 {formatPHP(monthlyCommission)} / mo
               </span>
             </div>

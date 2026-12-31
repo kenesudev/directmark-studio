@@ -11,6 +11,7 @@
   --emerald: #15803d;
   --emerald-hover: #166534;
   --emerald-soft: #f0fdf4;
+  --ease-editorial: cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 @theme inline {
@@ -28,6 +29,7 @@
 html {
   scroll-behavior: smooth;
   background-color: #ffffff;
+  overflow-x: clip;
 }
 
 body {
@@ -40,8 +42,30 @@ body {
 }
 
 button,
-a {
+a,
+input,
+select,
+textarea {
   touch-action: manipulation;
+}
+
+/* Prevent iOS Safari auto-zoom on form focus by enforcing 16px minimum on mobile */
+@media (max-width: 767px) {
+  input,
+  select,
+  textarea {
+    font-size: 16px !important;
+  }
+}
+
+/* Accessible monochrome editorial focus rings */
+button:focus-visible,
+a:focus-visible,
+input:focus-visible,
+select:focus-visible,
+textarea:focus-visible {
+  outline: 2px solid var(--emerald);
+  outline-offset: 2px;
 }
 
 h1, h2, h3, h4, .font-display {
@@ -50,6 +74,10 @@ h1, h2, h3, h4, .font-display {
 
 .font-mono {
   font-family: var(--font-ibm-mono), "IBM Plex Mono", ui-monospace, monospace;
+}
+
+.ease-editorial {
+  transition-timing-function: var(--ease-editorial);
 }
 
 .no-scrollbar::-webkit-scrollbar {

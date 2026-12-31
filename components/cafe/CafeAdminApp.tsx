@@ -202,12 +202,19 @@ export function CafeAdminApp() {
                     </label>
                     <input
                       id={`price-${item.id}`}
-                      type="number"
-                      min={0}
-                      step={5}
-                      value={item.price}
-                      onChange={(e) => updatePrice(item.id, e.target.value)}
-                      className="h-10 w-24 rounded-lg border border-[#E5E5E3] bg-white px-2.5 text-sm font-bold text-[#0D0E0D] focus:border-[#0D0E0D] focus:outline-none"
+                      type="text"
+                      inputMode="numeric"
+                      value={item.price === 0 ? "" : String(item.price)}
+                      onChange={(e) => {
+                        const raw = e.target.value.replace(/[^\d]/g, "");
+                        updatePrice(item.id, raw === "" ? "0" : raw);
+                      }}
+                      onBlur={(e) => {
+                        const num = Math.max(0, Math.min(99999, Number(e.target.value) || 0));
+                        updatePrice(item.id, String(num));
+                      }}
+                      placeholder="0"
+                      className="h-11 w-24 rounded-lg border border-[#E5E5E3] bg-white px-2.5 font-mono text-base font-bold tabular-nums text-[#0D0E0D] focus:border-[#0D0E0D] focus:outline-none sm:text-sm"
                     />
                   </div>
 

@@ -4,20 +4,35 @@ import React, { useMemo, useState } from "react";
 import Link from "next/link";
 import {
   ArrowLeft,
+  ArrowRight,
   ArrowUpRight,
   CheckCircle2,
   Copy,
   Download,
+  LocateFixed,
   MapPin,
+  Navigation,
   Search,
   ShieldCheck,
   Sparkles,
 } from "lucide-react";
 import { DirectmarkLogo } from "@/components/ui/DirectmarkLogo";
 import { Toast } from "@/components/ui/Toast";
+import {
+  GeoPoint,
+  buildGoogleMapsDirectionsUrl,
+  buildWazeNavigateUrl,
+  formatDistanceSummary,
+  requestUserLocation,
+} from "@/lib/geo";
 import { VERIFIED_DIRECTORY_LISTINGS } from "@/lib/mockData";
 import { copyToClipboard } from "@/lib/utils";
 import { STUDIO_CONFIG } from "@/src/config/studio";
+import {
+  DEFAULT_ORIGIN_CITY_ID,
+  PH_CITIES,
+  getPhCityById,
+} from "@/src/data/phCities";
 
 const CITY_FILTERS = [
   "All",
@@ -33,6 +48,7 @@ const CATEGORY_FILTERS = [
   "Resorts & Villas",
   "Cafes & Food",
   "Sports Courts",
+  "Accredited Tours & Vans",
   "Rentals & Services",
 ] as const;
 
@@ -81,11 +97,46 @@ export function VerifiedDirectoryApp() {
   const [city, setCity] = useState<(typeof CITY_FILTERS)[number]>("All");
   const [category, setCategory] =
     useState<(typeof CATEGORY_FILTERS)[number]>("All");
+  const [selectedOriginId, setSelectedOriginId] = useState(DEFAULT_ORIGIN_CITY_ID);
+  const [gpsPoint, setGpsPoint] = useState<GeoPoint | null>(null);
+  const [locating, setLocating] = useState(false);
+  const [sortByDistance, setSortByDistance] = useState(true);
+  const [locationNote, setLocationNote] = useState<string | null>(null);
   const [toast, setToast] = useState<string | null>(null);
 
-  const filtered = useMemo(() => {
+  const activeOrigin = useMemo(() => {
+    if (gpsPoint) return { point: gpsPoint, label: "your location" };
+    const originCity = getPhCityById(selectedOriginId);
+    return {
+      point: { lat: originCity.lat, lng: originCity.lng, label: originCity.name },
+      label: originCity.name,
+    };
+  }, [gpsPoint, selectedOriginId]);
+
+  const handleUseMyLocation = async () => {
+    if (locating) return;
+    setLocating(true);
+    setLocationNote(null);
+    try {
+      const point = await requestUserLocation();
+      setGpsPoint(point);
+      setSortByDistance(true);
+      setLocationNote("Sorted nearest to your current GPS location (₱0 browser geolocation).");
+      setToast("Near Me sorting enabled ✓");
+    } catch (err) {
+      setLocationNote(
+        err instanceof Error
+          ? err.message
+          : "Could not access GPS. Select your city below."
+      );
+    } finally {
+      setLocating(false);
+    }
+  };
+
+  const filteredWithDistance = useMemo(() => {
     const q = query.trim().toLowerCase();
-    return VERIFIED_DIRECTORY_LISTINGS.filter((item) => {
+    const matched = VERIFIED_DIRECTORY_LISTINGS.filter((item) => {
       const matchesCity = city === "All" || item.city === city;
       const matchesCat = category === "All" || item.category === category;
       const matchesQuery =
@@ -95,8 +146,20 @@ export function VerifiedDirectoryApp() {
         item.category.toLowerCase().includes(q) ||
         item.summary.toLowerCase().includes(q);
       return matchesCity && matchesCat && matchesQuery;
-    });
-  }, [query, city, category]);
+    }).map((item) => ({
+      item,
+      distance: formatDistanceSummary(
+        activeOrigin.point,
+        { lat: item.lat, lng: item.lng },
+        activeOrigin.label
+      ),
+    }));
+
+    if (sortByDistance) {
+      matched.sort((a, b) => a.distance.roadKm - b.distance.roadKm);
+    }
+    return matched;
+  }, [query, city, category, activeOrigin, sortByDistance]);
 
   const handleCopySnippet = async () => {
     const snippet = `<a href="/verified" target="_blank" rel="noopener noreferrer" aria-label="Verified by Directmark Studio">\n${SEAL_SVG_MARKUP}\n</a>`;
@@ -122,21 +185,28 @@ export function VerifiedDirectoryApp() {
       <Toast message={toast} onClose={() => setToast(null)} />
 
       <header className="sticky top-0 z-30 border-b border-[#E5E5E3] bg-white/95 backdrop-blur-sm">
-        <div className="mx-auto flex h-16 max-w-6xl items-center justify-between gap-4 px-4 sm:px-6 lg:px-8">
-          <Link href="/" aria-label="Directmark Studio Home">
+        <div className="mx-auto flex h-16 max-w-6xl items-center justify-between gap-3 px-4 sm:px-6 lg:px-8">
+          <Link href="/" aria-label="Directmark Studio Home" className="shrink-0">
             <DirectmarkLogo variant="light" size="sm" />
           </Link>
-          <div className="flex items-center gap-3">
+          <div className="flex items-center gap-2 sm:gap-3">
+            <Link
+              href="/verify"
+              className="inline-flex min-h-[40px] items-center gap-1.5 rounded-full border border-[#E5E5E3] bg-[#F9F9F8] px-3 text-xs font-semibold text-[#0D0E0D] transition-colors hover:border-[#15803D] sm:px-4"
+            >
+              <ShieldCheck className="h-3.5 w-3.5 text-[#15803D]" />
+              <span className="whitespace-nowrap">Scam Checker</span>
+            </Link>
             <Link
               href="/"
-              className="hidden items-center gap-1 text-xs font-medium text-[#525252] hover:text-[#0D0E0D] sm:inline-flex"
+              className="hidden items-center gap-1 text-xs font-medium text-[#525252] hover:text-[#0D0E0D] md:inline-flex"
             >
               <ArrowLeft className="h-3.5 w-3.5" />
               <span>Studio Home</span>
             </Link>
             <Link
-              href="/#contact"
-              className="inline-flex h-10 items-center justify-center rounded-full bg-[#15803D] px-4 text-xs font-semibold text-white hover:bg-[#166534] sm:px-5"
+              href="/start"
+              className="inline-flex h-10 shrink-0 items-center justify-center rounded-full bg-[#15803D] px-4 text-xs font-semibold text-white transition-all duration-150 ease-editorial hover:bg-[#166534] active:scale-[0.98] sm:px-5"
             >
               Get Verified
             </Link>
@@ -157,19 +227,72 @@ export function VerifiedDirectoryApp() {
             Look up authentic, verified business links built by Directmark Studio so you can book and order direct — avoiding cloned or imposter Facebook pages. We never act as a middleman or charge booking commissions.
           </p>
 
-          <div className="relative mt-7 max-w-xl">
-            <Search className="absolute left-4 top-1/2 h-4 w-4 -translate-y-1/2 text-[#737373]" />
-            <input
-              type="search"
-              value={query}
-              onChange={(e) => setQuery(e.target.value)}
-              placeholder="Search business name, city, or category (e.g., Casa Verde, Lipa Rally)..."
-              className="h-12 w-full rounded-full border border-[#E5E5E3] bg-white pl-11 pr-5 text-base text-[#0D0E0D] placeholder:text-[#737373] focus:border-[#0D0E0D] focus:outline-none sm:text-sm"
-            />
+          {/* Search + Opt-in Near Me Controls */}
+          <div className="mt-7 grid grid-cols-1 gap-3 lg:grid-cols-12">
+            <div className="relative lg:col-span-6">
+              <Search className="absolute left-4 top-1/2 h-4 w-4 -translate-y-1/2 text-[#737373]" />
+              <input
+                type="search"
+                value={query}
+                onChange={(e) => setQuery(e.target.value)}
+                placeholder="Search business name, city, or category..."
+                className="h-12 w-full rounded-full border border-[#E5E5E3] bg-white pl-11 pr-5 text-base text-[#0D0E0D] placeholder:text-[#737373] focus:border-[#0D0E0D] focus:outline-none sm:text-sm"
+              />
+            </div>
+
+            <div className="flex flex-col gap-2 sm:flex-row lg:col-span-6">
+              <button
+                type="button"
+                onClick={handleUseMyLocation}
+                disabled={locating}
+                className={`inline-flex h-12 shrink-0 items-center justify-center gap-2 whitespace-nowrap rounded-full border px-5 text-xs font-semibold transition-all duration-150 ease-editorial active:scale-[0.98] ${
+                  gpsPoint
+                    ? "border-[#15803D] bg-[#F0FDF4] text-[#15803D]"
+                    : "border-[#0D0E0D] bg-[#0D0E0D] text-white hover:bg-[#1F201F]"
+                }`}
+              >
+                <LocateFixed className="h-4 w-4" />
+                <span>
+                  {locating
+                    ? "Locating..."
+                    : gpsPoint
+                      ? "Using My Location ✓"
+                      : "Use My Location"}
+                </span>
+              </button>
+
+              <div className="relative flex-1 min-w-0">
+                <label htmlFor="origin-city" className="sr-only">
+                  Select Origin City
+                </label>
+                <select
+                  id="origin-city"
+                  value={selectedOriginId}
+                  onChange={(e) => {
+                    setSelectedOriginId(e.target.value);
+                    setGpsPoint(null);
+                    setSortByDistance(true);
+                    setLocationNote(null);
+                  }}
+                  className="h-12 w-full rounded-full border border-[#E5E5E3] bg-white px-4 text-base font-medium text-[#0D0E0D] focus:border-[#0D0E0D] focus:outline-none sm:text-xs"
+                >
+                  {PH_CITIES.map((c) => (
+                    <option key={c.id} value={c.id}>
+                      From: {c.name} ({c.province})
+                    </option>
+                  ))}
+                </select>
+              </div>
+            </div>
           </div>
 
+          {locationNote && (
+            <p className="mt-2.5 text-xs font-medium text-[#15803D]">{locationNote}</p>
+          )}
+
+          {/* City & Category Filters */}
           <div className="mt-6 space-y-3">
-            <div className="no-scrollbar flex items-center gap-2 overflow-x-auto">
+            <div className="no-scrollbar flex items-center gap-2 overflow-x-auto pb-1">
               <span className="shrink-0 font-mono text-[10px] font-semibold uppercase tracking-wider text-[#525252]">
                 City:
               </span>
@@ -178,7 +301,7 @@ export function VerifiedDirectoryApp() {
                   key={c}
                   type="button"
                   onClick={() => setCity(c)}
-                  className={`shrink-0 rounded-full border px-3.5 py-1.5 text-xs font-semibold transition-colors ${
+                  className={`min-h-[38px] shrink-0 rounded-full border px-3.5 py-1.5 text-xs font-semibold transition-colors ${
                     city === c
                       ? "border-[#0D0E0D] bg-[#0D0E0D] text-white"
                       : "border-[#E5E5E3] bg-white text-[#525252] hover:border-[#0D0E0D] hover:text-[#0D0E0D]"
@@ -189,7 +312,7 @@ export function VerifiedDirectoryApp() {
               ))}
             </div>
 
-            <div className="no-scrollbar flex items-center gap-2 overflow-x-auto">
+            <div className="no-scrollbar flex items-center gap-2 overflow-x-auto pb-1">
               <span className="shrink-0 font-mono text-[10px] font-semibold uppercase tracking-wider text-[#525252]">
                 Category:
               </span>
@@ -198,7 +321,7 @@ export function VerifiedDirectoryApp() {
                   key={cat}
                   type="button"
                   onClick={() => setCategory(cat)}
-                  className={`shrink-0 rounded-full border px-3.5 py-1.5 text-xs font-semibold transition-colors ${
+                  className={`min-h-[38px] shrink-0 rounded-full border px-3.5 py-1.5 text-xs font-semibold transition-colors ${
                     category === cat
                       ? "border-[#15803D] bg-[#15803D] text-white"
                       : "border-[#E5E5E3] bg-white text-[#525252] hover:border-[#15803D] hover:text-[#0D0E0D]"
@@ -212,52 +335,78 @@ export function VerifiedDirectoryApp() {
         </div>
       </section>
 
-      <main className="mx-auto max-w-6xl space-y-14 px-4 py-12 sm:px-6 lg:px-8">
+      <main className="mx-auto max-w-6xl space-y-12 px-4 py-12 sm:px-6 lg:px-8">
         <section>
-          <div className="mb-5 flex items-center justify-between text-xs text-[#525252]">
+          <div className="mb-5 flex flex-wrap items-center justify-between gap-2 text-xs text-[#525252]">
             <span>
-              Showing <strong className="text-[#0D0E0D]">{filtered.length}</strong>{" "}
-              {filtered.length === 1 ? "listing" : "listings"}
+              Showing{" "}
+              <strong className="font-mono tabular-nums text-[#0D0E0D]">
+                {filteredWithDistance.length}
+              </strong>{" "}
+              {filteredWithDistance.length === 1 ? "listing" : "listings"} ·{" "}
+              {sortByDistance ? `Nearest to ${activeOrigin.label}` : "Default order"}
             </span>
-            {(city !== "All" || category !== "All" || query.trim()) && (
+            <div className="flex items-center gap-4">
               <button
                 type="button"
-                onClick={() => {
-                  setQuery("");
-                  setCity("All");
-                  setCategory("All");
-                }}
-                className="font-semibold text-[#15803D] hover:underline"
+                onClick={() => setSortByDistance((v) => !v)}
+                className="font-semibold text-[#0D0E0D] hover:text-[#15803D] hover:underline"
               >
-                Reset filters
+                {sortByDistance ? "Sorted by Distance ✓" : "Sort Nearest First"}
               </button>
-            )}
+              {(city !== "All" || category !== "All" || query.trim()) && (
+                <button
+                  type="button"
+                  onClick={() => {
+                    setQuery("");
+                    setCity("All");
+                    setCategory("All");
+                  }}
+                  className="font-semibold text-[#15803D] hover:underline"
+                >
+                  Reset filters
+                </button>
+              )}
+            </div>
           </div>
 
-          {filtered.length === 0 ? (
+          {filteredWithDistance.length === 0 ? (
             <div className="rounded-2xl border border-[#E5E5E3] bg-[#F9F9F8] p-10 text-center">
               <p className="font-display text-base font-bold text-[#0D0E0D]">
                 No matching verified listings yet
               </p>
               <p className="mt-1 text-xs text-[#525252]">
-                If you&apos;re checking a page not listed here, verify their official links directly via Google Maps before sending any deposit.
+                If you&apos;re checking a page not listed here, run our{" "}
+                <Link href="/verify" className="font-semibold text-[#15803D] underline">
+                  30-second scam checker (/verify)
+                </Link>{" "}
+                before sending any deposit.
               </p>
             </div>
           ) : (
-            <div className="grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-3">
-              {filtered.map((item) => {
+            <div className="grid grid-cols-1 items-stretch gap-4 md:grid-cols-2 lg:grid-cols-3">
+              {filteredWithDistance.map(({ item, distance }) => {
                 const isShowcase = item.status === "Concept Showcase";
+                const mapsUrl = buildGoogleMapsDirectionsUrl(
+                  { lat: item.lat, lng: item.lng },
+                  activeOrigin.point
+                );
+                const wazeUrl = buildWazeNavigateUrl({
+                  lat: item.lat,
+                  lng: item.lng,
+                });
+
                 return (
                   <article
                     key={item.id}
-                    className={`flex flex-col justify-between rounded-2xl border p-6 ${
+                    className={`flex h-full min-w-0 flex-col rounded-2xl border p-6 ${
                       isShowcase
                         ? "border-[#E5E5E3] bg-white"
                         : "border-[#15803D]/30 bg-[#F0FDF4]/50"
                     }`}
                   >
                     <div>
-                      <div className="flex items-center justify-between gap-2">
+                      <div className="flex flex-wrap items-center justify-between gap-2">
                         <span
                           className={`inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 font-mono text-[10px] font-bold uppercase tracking-wider ${
                             isShowcase
@@ -287,14 +436,40 @@ export function VerifiedDirectoryApp() {
                       <p className="mt-2 text-xs leading-relaxed text-[#525252]">
                         {item.summary}
                       </p>
+
+                      {/* Estimated Distance & Drive Time (₱0 Haversine + Deep Links) */}
+                      <div className="mt-3.5 rounded-xl border border-[#E5E5E3] bg-[#F9F9F8] px-3 py-2 text-[11px]">
+                        <p className="font-mono font-semibold tabular-nums text-[#0D0E0D]">
+                          {distance.text}
+                        </p>
+                        <div className="mt-1 flex items-center gap-3 text-[10px] font-semibold text-[#15803D]">
+                          <a
+                            href={mapsUrl}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className="inline-flex items-center gap-1 hover:underline"
+                          >
+                            <Navigation className="h-3 w-3" />
+                            Google Maps
+                          </a>
+                          <a
+                            href={wazeUrl}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className="hover:underline"
+                          >
+                            Waze ↗
+                          </a>
+                        </div>
+                      </div>
                     </div>
 
                     <Link
                       href={item.href}
-                      className={`mt-6 inline-flex h-11 w-full items-center justify-center gap-1.5 rounded-full text-xs font-semibold transition-colors ${
+                      className={`mt-auto inline-flex h-11 w-full items-center justify-center gap-1.5 rounded-full pt-0 text-xs font-semibold transition-all duration-150 ease-editorial active:scale-[0.98] ${
                         isShowcase
-                          ? "bg-[#15803D] text-white hover:bg-[#166534]"
-                          : "border border-[#0D0E0D] bg-white text-[#0D0E0D] hover:bg-[#F9F9F8]"
+                          ? "mt-5 bg-[#15803D] text-white hover:bg-[#166534]"
+                          : "mt-5 border border-[#0D0E0D] bg-white text-[#0D0E0D] hover:bg-[#F9F9F8]"
                       }`}
                     >
                       <span>{item.ctaLabel}</span>
@@ -305,6 +480,72 @@ export function VerifiedDirectoryApp() {
               })}
             </div>
           )}
+        </section>
+
+        {/* Brand-Safe Listing Monetization CTA Bar */}
+        <section className="rounded-2xl border border-[#0D0E0D] bg-[#0D0E0D] p-6 text-white sm:p-8">
+          <div className="flex flex-col justify-between gap-6 lg:flex-row lg:items-center">
+            <div className="max-w-2xl">
+              <p className="font-mono text-[10px] font-semibold uppercase tracking-widest text-[#4ADE80]">
+                Directmark Verified Ecosystem
+              </p>
+              <h2 className="mt-1.5 font-display text-2xl font-bold tracking-[-0.02em]">
+                List or Verify Your Business →
+              </h2>
+              <div className="mt-4 grid grid-cols-1 gap-3 sm:grid-cols-3">
+                <div className="rounded-xl border border-white/15 bg-white/[0.04] p-3.5">
+                  <p className="font-mono text-xs font-bold text-[#4ADE80]">
+                    ₱0 · Included Free
+                  </p>
+                  <p className="mt-1 text-xs font-semibold text-white">
+                    Directmark Studio Clients
+                  </p>
+                  <p className="mt-0.5 text-[11px] text-white/65">
+                    Permanent /verified record + anti-scam badge.
+                  </p>
+                </div>
+                <div className="rounded-xl border border-white/15 bg-white/[0.04] p-3.5">
+                  <p className="font-mono text-xs font-bold text-white">
+                    ₱499 / yr
+                  </p>
+                  <p className="mt-1 text-xs font-semibold text-white">
+                    Standalone Verified Listing
+                  </p>
+                  <p className="mt-0.5 text-[11px] text-white/65">
+                    Registry entry, channels lock &amp; location link.
+                  </p>
+                </div>
+                <div className="rounded-xl border border-white/15 bg-white/[0.04] p-3.5">
+                  <p className="font-mono text-xs font-bold text-white">
+                    +₱499 / mo
+                  </p>
+                  <p className="mt-1 text-xs font-semibold text-white">
+                    Featured “Near Me” Spotlight
+                  </p>
+                  <p className="mt-0.5 text-[11px] text-white/65">
+                    Capped priority slot per city &amp; category.
+                  </p>
+                </div>
+              </div>
+            </div>
+
+            <div className="flex shrink-0 flex-col gap-2.5 sm:flex-row lg:flex-col">
+              <Link
+                href="/start"
+                className="inline-flex h-12 items-center justify-center gap-2 whitespace-nowrap rounded-full bg-[#15803D] px-6 text-xs font-semibold text-white transition-all duration-150 ease-editorial hover:bg-[#166534] active:scale-[0.98]"
+              >
+                <span>Start 60-Second Intake</span>
+                <ArrowRight className="h-4 w-4" />
+              </Link>
+              <Link
+                href="/verify"
+                className="inline-flex h-11 items-center justify-center gap-1.5 whitespace-nowrap rounded-full border border-white/25 bg-white/5 px-6 text-xs font-semibold text-white hover:bg-white/10"
+              >
+                <ShieldCheck className="h-4 w-4 text-[#4ADE80]" />
+                <span>Run Scam Checker</span>
+              </Link>
+            </div>
+          </div>
         </section>
 
         <section className="rounded-2xl border border-[#E5E5E3] bg-[#F9F9F8] p-6 sm:p-8">
@@ -351,13 +592,13 @@ export function VerifiedDirectoryApp() {
                 &ldquo;Verified by Directmark&rdquo; Embeddable Seal
               </h2>
               <p className="mt-2 text-sm leading-relaxed text-[#525252]">
-                Every client site built by Directmark Studio receives a clean vector verification badge to pin on websites, Facebook cover photos, and room standees — linking guests straight back to your verified registry record.
+                Every client site built by Directmark Studio receives a clean vector verification badge to pin on websites, Facebook cover photos, and printable QR flyers — linking guests straight back to your verified registry record.
               </p>
               <div className="mt-5 flex flex-wrap gap-2.5">
                 <button
                   type="button"
                   onClick={handleCopySnippet}
-                  className="inline-flex h-11 items-center justify-center gap-2 rounded-full bg-[#0D0E0D] px-5 text-xs font-semibold text-white transition-colors hover:bg-[#1F201F]"
+                  className="inline-flex h-11 items-center justify-center gap-2 rounded-full bg-[#0D0E0D] px-5 text-xs font-semibold text-white transition-all duration-150 ease-editorial hover:bg-[#1F201F] active:scale-[0.98]"
                 >
                   <Copy className="h-3.5 w-3.5" />
                   <span>Copy Badge Snippet</span>
@@ -365,7 +606,7 @@ export function VerifiedDirectoryApp() {
                 <button
                   type="button"
                   onClick={handleDownloadSvg}
-                  className="inline-flex h-11 items-center justify-center gap-2 rounded-full border border-[#0D0E0D] bg-white px-5 text-xs font-semibold text-[#0D0E0D] hover:bg-[#F9F9F8]"
+                  className="inline-flex h-11 items-center justify-center gap-2 rounded-full border border-[#0D0E0D] bg-white px-5 text-xs font-semibold text-[#0D0E0D] transition-all duration-150 ease-editorial hover:bg-[#F9F9F8] active:scale-[0.98]"
                 >
                   <Download className="h-3.5 w-3.5" />
                   <span>Download SVG Seal</span>
@@ -391,8 +632,10 @@ export function VerifiedDirectoryApp() {
           <p>
             © 2026 {STUDIO_CONFIG.name}. Pre-launch concept showcases are fictional demonstrations only.
           </p>
-          <div className="flex gap-5 font-semibold text-[#0D0E0D]">
+          <div className="flex flex-wrap gap-5 font-semibold text-[#0D0E0D]">
             <Link href="/" className="hover:underline">Home</Link>
+            <Link href="/verify" className="hover:underline">Scam Checker</Link>
+            <Link href="/start" className="hover:underline">Get Started</Link>
             <Link href="/privacy" className="hover:underline">Privacy</Link>
             <Link href="/terms" className="hover:underline">Terms</Link>
           </div>

@@ -126,7 +126,7 @@ export const INITIAL_CAFE_ITEMS: CafeItem[] = [
   },
   {
     id: "croissant-box-4",
-    name: "Artisan Croissant Box (4 pcs)",
+    name: "Artisan Croissant Box (3 pcs)",
     category: "Pastries & Trays",
     description:
       "Laminated French-butter croissants ideal for office meetings or weekend pasalubong.",
@@ -303,43 +303,72 @@ export const WHO_WE_BUILD_FOR = [
   },
 ];
 
-export const STUDIO_PRICING_TIERS = [
+export const DIGITAL_MICRO_OFFERS = [
   {
-    id: "quick-launch",
-    badge: "Quick Launch",
-    name: "Quick Launch",
-    priceRange: "₱999 – ₱1,499",
-    billing: "one-time",
-    delivery: "48 hrs",
-    target: "Single-unit Airbnbs, pop-ups & cafes",
-    popular: false,
-    features: [
-      "Single-purpose interactive QR menu or digital guidebook",
-      "Clean official bio-link hub for social profiles",
-      "Direct tap-to-call, Maps & Messenger/Viber buttons",
-      "Free managed hosting link included (₱0/mo mandatory fee)",
-    ],
+    name: "Verified Listing + Location Link",
+    price: "₱499",
+    cadence: "one-time / yr",
+    turnaround: "~45 mins",
+    desc: "Anti-scam /verified registry entry, Official Channels Lock & user-location directions link.",
   },
+  {
+    name: "Digital Menu + Printable QR PDF",
+    price: "₱799",
+    cadence: "one-time",
+    turnaround: "~2 hrs",
+    desc: "Mobile-first price list replacing blurry FB photos, plus print-ready QR PDF/PNG vector.",
+  },
+  {
+    name: "Branded Official Link-in-Bio",
+    price: "₱999",
+    cadence: "one-time",
+    turnaround: "~2 hrs",
+    desc: "Official hub for social bios: rates, 1-tap Viber/Messenger, Waze pin & Review link.",
+  },
+  {
+    name: "Google Maps Rescue + Review Link",
+    price: "₱999",
+    cadence: "one-time",
+    turnaround: "~2 hrs",
+    desc: "Remote pin/category optimization guide, custom /review redirect & printable QR PDF.",
+  },
+  {
+    name: "Quick-Launch 1-Page Site",
+    price: "₱1,499",
+    cadence: "one-time",
+    turnaround: "48 hrs",
+    desc: "Editorial 1-page official site with gallery, rate card, directions & direct inquiry CTAs.",
+  },
+  {
+    name: "Digital Event RSVP Micro-Site",
+    price: "₱1,999",
+    cadence: "one-time",
+    turnaround: "48 hrs",
+    desc: "Mobile debut, birthday, or wedding invite with RSVP form, schedule, attire & Waze pin.",
+  },
+];
+
+export const STUDIO_PRICING_TIERS = [
   {
     id: "starter-site",
     badge: "Starter Site",
-    name: "Starter Site",
+    name: "Starter Official Site",
     priceRange: "₱1,999 – ₱3,499",
     billing: "one-time",
     delivery: "3–4 days",
-    target: "Boutique cafes & independent local spots",
+    target: "Single-unit Airbnbs, boutique cafes & solo clinics",
     popular: false,
     features: [
-      "1-page editorial mobile site tailored to your brand",
-      "Interactive menu or room guidebook with clean typography",
-      "Google Maps pin & direct Messenger/Viber CTAs",
+      "Multi-section editorial site: services, rates & gallery",
+      "FAQ accordion & user-location commute/access card",
+      "Official Channels Lock & 1-tap Messenger/Viber CTAs",
       "Free managed hosting link included (₱0/mo mandatory fee)",
     ],
   },
   {
     id: "direct-system",
     badge: "Most Popular",
-    name: "Direct Booking / Order System",
+    name: "Direct Booking System",
     priceRange: "₱4,999 – ₱8,500",
     billing: "one-time",
     delivery: "5–7 days",
@@ -347,9 +376,25 @@ export const STUDIO_PRICING_TIERS = [
     popular: true,
     features: [
       "Live Day/Night/Overnight calendar OR direct order builder",
-      "Official Verified Presence module & quote calculator",
+      "Add-on toggles, group split calc & Official Channels Lock",
       "Phone-friendly owner dashboard with PIN access",
-      "Messenger/Viber slip dispatch & free managed hosting",
+      "Free /verified listing & ₱0/mo mandatory hosting",
+    ],
+  },
+  {
+    id: "founding-partner",
+    badge: "3 Slots Only",
+    name: "Founding Partner Cohort",
+    priceRange: "₱6,500",
+    billing: "Reg. ₱8,500 · one-time",
+    delivery: "5–7 days",
+    target: "Lipa, Laiya & Tagaytay venues (case study exchange)",
+    popular: false,
+    features: [
+      "Full Tier 2 Direct Booking Hub (same scope as ₱8,500)",
+      "Free Featured /verified placement during launch cohort",
+      "Priority build slot with direct Viber/Messenger support",
+      "Optional .ics iCal sync & review link ready to connect",
     ],
   },
   {
@@ -359,12 +404,12 @@ export const STUDIO_PRICING_TIERS = [
     priceRange: "₱10,500 – ₱16,500",
     billing: "one-time",
     delivery: "7–10 days",
-    target: "Full-scale resorts, multi-branch cafes & venues",
+    target: "Full-scale boutique resorts, hotels & cafe brands",
     popular: false,
     features: [
-      "Multi-page editorial site & full booking/order engine",
-      "Guest guidebook + event estimator OR loyalty stamp card",
-      "Basic local SEO & search-ready social previews",
+      "Multi-page architectural site & full booking/order engine",
+      "Digital guidebook + quote estimator OR loyalty stamp card",
+      "Local SEO & dynamic social sharing previews",
       "1-year .com domain registration & setup included",
     ],
   },
@@ -372,70 +417,70 @@ export const STUDIO_PRICING_TIERS = [
 
 export const SPECIALIZED_INDUSTRY_HUBS = [
   {
-    name: "Multi-Villa Compound Hub",
-    price: "₱16,500 – ₱24,000",
-    timeline: "7–12 days",
-    desc: "Multi-unit switchers, shared calendar sync, and compound rate calculators for 2–5 villas.",
+    name: "Multi-Branch / Villa Compound Hub",
+    price: "₱14,500 – ₱24,000",
+    timeline: "10–14 days",
+    desc: "Multi-unit availability switcher, branch-level rates/rules, shared phone /admin dashboard & centralized logs.",
   },
   {
-    name: "Multi-Branch Brand Hub",
-    price: "₱14,500 – ₱22,000",
-    timeline: "7–12 days",
-    desc: "Shared brand portal with branch-level menus, hours, Maps pins, and direct order routing.",
+    name: "Combo Multi-Revenue Hub",
+    price: "₱12,500 – ₱18,500",
+    timeline: "7–10 days",
+    desc: "Unified platform combining 2 revenue engines (e.g., Resort + Pickleball Court or Resort + Events Hall).",
   },
   {
     name: "Events & Catering Quote Builder",
     price: "₱6,500 – ₱12,500",
-    timeline: "5–8 days",
-    desc: "Live headcount, styling, and menu add-on estimator with instant Viber/Messenger quote slip.",
+    timeline: "6–8 days",
+    desc: "Interactive pax slider, tiered catering packages, venue add-ons & instant Viber/Messenger quote slip.",
   },
   {
     name: "Sports Court & Open-Play Hub",
     price: "₱5,500 – ₱9,500",
     timeline: "5–7 days",
-    desc: "Pickleball, badminton, basketball, and turf slot booking by court and hour.",
+    desc: "Multi-court hourly grid, live open-play queue tracker, gear rentals & /admin court blocker.",
+  },
+  {
+    name: "Accredited Tour & Van Transfer Hub",
+    price: "₱4,999 – ₱8,500",
+    timeline: "5–7 days",
+    desc: "All-in transparent pricing, itinerary builders, vehicle/boat specs, accreditation badges & 1-tap dispatch.",
   },
   {
     name: "Car Rental & Van-for-Hire Estimator",
     price: "₱5,500 – ₱8,500",
     timeline: "5–7 days",
-    desc: "NAIA transfers, bridal cars, and tour van route selection with clear distance rates.",
+    desc: "Zone-based travel estimator, self-drive or with-driver rate options & direct booking slip.",
   },
   {
-    name: "Verified Real Estate Broker Hub",
-    price: "₱4,999 – ₱8,500",
-    timeline: "5–7 days",
-    desc: "Official PRC/DHSUD verification badge, property cards, and live loan amortization calculator.",
-  },
-  {
-    name: "Clinic, Salon, Pet & Fitness Hubs",
+    name: "Service Hub (Broker / Clinic / Salon / Pet)",
     price: "₱4,999 – ₱7,500",
-    timeline: "4–6 days",
-    desc: "Service selector, staff assignment, and slot request hub with simple phone controls.",
+    timeline: "5–7 days",
+    desc: "Filterable service or property selector, trust credentials, amortization/slot calc & booking slips.",
   },
   {
     name: "Home-Service & Auto Detailing Hub",
     price: "₱3,499 – ₱6,500",
-    timeline: "3–5 days",
-    desc: "Transparent service tiers, vehicle/area size pickers, and address dispatch confirmation.",
+    timeline: "4–5 days",
+    desc: "Vehicle or unit size selector, package comparison matrix, dynamic quote builder & dispatch brief.",
   },
   {
-    name: "Home Food & Custom Cake Pre-Order",
+    name: "Food / Cake Pre-Order Hub",
     price: "₱2,499 – ₱5,500",
     timeline: "3–5 days",
-    desc: "Flavor pickers, dedication text, pickup slot manager, and daily batch caps.",
+    desc: "Interactive item/flavor builder, daily capacity caps, pickup date selector & auto-formatted order summary.",
   },
   {
     name: "Digital Event RSVP Micro-Site",
-    price: "₱1,999 – ₱3,499",
-    timeline: "2–4 days",
-    desc: "Mobile wedding/debut invitation, entourage schedule, RSVP tracker, and Google Maps pin.",
+    price: "₱1,999",
+    timeline: "48 hrs",
+    desc: "Shareable debut, birthday, or wedding invite with RSVP form, program schedule, attire & Waze pin.",
   },
   {
-    name: "Official Branded Link-in-Bio Hub",
-    price: "₱999 – ₱1,499",
-    timeline: "48 hrs",
-    desc: "Fast, custom-branded replacement for third-party bio links with verified direct channels.",
+    name: "Branded Official Link-in-Bio Hub",
+    price: "₱999",
+    timeline: "~2 hrs",
+    desc: "Fast, custom-branded replacement for generic bio links with Official Channels Lock & 1-tap Viber.",
   },
   {
     name: "Custom Local Business Hub",
@@ -447,29 +492,34 @@ export const SPECIALIZED_INDUSTRY_HUBS = [
 
 export const OPTIONAL_ADDONS = [
   {
-    name: "Print QR, Acrylic & NFC Smart Standees",
-    price: "₱500 – ₱2,499",
-    note: "Design ₱500 · Acrylic Kit (2–3 pcs) ₱1,200–₱1,800 · NFC Tap Standee ₱1,499–₱2,499",
+    name: "Print-Ready QR Pack (PDF/PNG)",
+    price: "Included / ₱500",
+    note: "100% digital downloadable vector QR files for menus, reviews, Wi-Fi & verified links. Print locally anytime.",
   },
   {
     name: "Anti-Scam GBP & Bio Lockdown",
-    price: "₱999 – ₱1,499",
-    note: "₱1,499 standalone · ₱999 add-on with any build",
+    price: "₱999 / ₱1,499",
+    note: "₱999 add-on with any build · ₱1,499 standalone remote audit & Official Channels Lock.",
   },
   {
-    name: "Google Review Velocity Pack",
-    price: "₱1,499",
-    note: "One-time setup or included as a Growth Care perk",
+    name: "Airbnb / OTA .ics iCal Sync",
+    price: "+₱2,500 – ₱3,500",
+    note: "One-time setup syncing Airbnb, Agoda & Booking.com .ics feeds with zero ongoing server cost.",
   },
   {
-    name: "Custom Domain & DNS Setup",
-    price: "₱400",
-    note: "One-time configuration (domain registration billed at cost on Tiers 1–2)",
+    name: "Featured “Near Me” Spotlight",
+    price: "+₱499 / mo",
+    note: "Capped priority editorial placement per city & category on /verified for local traveler visibility.",
   },
   {
-    name: "Seasonal Promo Refresh Sprint",
+    name: "Seasonal Promo Refresh",
     price: "₱999 – ₱1,500",
-    note: "One-off banner, holiday rate & photo refresh for non-retainer clients",
+    note: "One-off 24–48 hr banner, holiday rate & social preview sprint for non-retainer clients.",
+  },
+  {
+    name: "Custom Domain Setup",
+    price: "₱400",
+    note: "DNS mapping, SSL activation & email routing (+ registrar cost billed directly at cost).",
   },
 ];
 
@@ -531,9 +581,17 @@ export interface VerifiedDirectoryItem {
   id: string;
   name: string;
   city: "Lipa City" | "Tagaytay" | "Laiya" | "Pansol / Los Baños" | "Santo Tomas";
-  category: "Resorts & Villas" | "Cafes & Food" | "Sports Courts" | "Rentals & Services";
+  category:
+    | "Resorts & Villas"
+    | "Cafes & Food"
+    | "Sports Courts"
+    | "Accredited Tours & Vans"
+    | "Rentals & Services";
   status: "Concept Showcase" | "Founding Slot Open";
   summary: string;
+  officialDomain?: string;
+  lat: number;
+  lng: number;
   href: string;
   ctaLabel: string;
 }
@@ -547,6 +605,9 @@ export const VERIFIED_DIRECTORY_LISTINGS: VerifiedDirectoryItem[] = [
     status: "Concept Showcase",
     summary:
       "Day-Tour, Night-Swim, 22-Hr Overnight & Cottage calendar with Official Verified Booking Hub and Wi-Fi room guidebook.",
+    officialDomain: "/demo/resort",
+    lat: 13.9482,
+    lng: 121.1745,
     href: "/demo/resort",
     ctaLabel: "Visit Official Demo Site",
   },
@@ -558,6 +619,9 @@ export const VERIFIED_DIRECTORY_LISTINGS: VerifiedDirectoryItem[] = [
     status: "Concept Showcase",
     summary:
       "Commission-free mobile QR menu with live availability, drink customizer, and digital loyalty stamp card.",
+    officialDomain: "/demo/cafe",
+    lat: 13.9411,
+    lng: 121.1631,
     href: "/demo/cafe",
     ctaLabel: "Visit Official Demo Site",
   },
@@ -569,8 +633,25 @@ export const VERIFIED_DIRECTORY_LISTINGS: VerifiedDirectoryItem[] = [
     status: "Concept Showcase",
     summary:
       "Covered pickleball & multi-use court reservations, live Open-Play queue, and equipment add-ons.",
+    officialDomain: "/demo/court",
+    lat: 13.9564,
+    lng: 121.1602,
     href: "/demo/court",
     ctaLabel: "Visit Official Demo Site",
+  },
+  {
+    id: "batangas-coastal-transfers",
+    name: "Batangas Coastal Transfers & Tours",
+    city: "Laiya",
+    category: "Accredited Tours & Vans",
+    status: "Concept Showcase",
+    summary:
+      "All-in transparent airport van transfers, island-hopping boat specs & LGU/DOT-aligned booking dispatch (sample listing).",
+    officialDomain: "/start?package=Accredited%20Tour%20%26%20Van%20Transfer%20Hub",
+    lat: 13.6819,
+    lng: 121.3974,
+    href: "/start",
+    ctaLabel: "Preview Tour Hub Setup",
   },
   {
     id: "slot-01",
@@ -580,7 +661,9 @@ export const VERIFIED_DIRECTORY_LISTINGS: VerifiedDirectoryItem[] = [
     status: "Founding Slot Open",
     summary:
       "₱6,500 Founding Partner Rate (Reg. ₱8,500 Direct Booking Hub) + Free Featured /verified Listing & priority turnaround.",
-    href: "/#contact",
+    lat: 14.1153,
+    lng: 120.9621,
+    href: "/start",
     ctaLabel: "Claim Founding Slot",
   },
   {
@@ -591,7 +674,9 @@ export const VERIFIED_DIRECTORY_LISTINGS: VerifiedDirectoryItem[] = [
     status: "Founding Slot Open",
     summary:
       "₱6,500 Founding Partner Rate (Reg. ₱8,500 Direct Booking Hub) + Free Featured /verified Listing & priority turnaround.",
-    href: "/#contact",
+    lat: 13.6819,
+    lng: 121.3974,
+    href: "/start",
     ctaLabel: "Claim Founding Slot",
   },
   {
@@ -602,7 +687,9 @@ export const VERIFIED_DIRECTORY_LISTINGS: VerifiedDirectoryItem[] = [
     status: "Founding Slot Open",
     summary:
       "₱6,500 Founding Partner Rate (Reg. ₱8,500 Direct Booking Hub) + Free Featured /verified Listing & priority turnaround.",
-    href: "/#contact",
+    lat: 14.1079,
+    lng: 121.1414,
+    href: "/start",
     ctaLabel: "Claim Founding Slot",
   },
 ];
