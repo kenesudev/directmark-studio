@@ -192,7 +192,7 @@ export function VerifiedDirectoryApp() {
           <div className="flex items-center gap-2 sm:gap-3">
             <Link
               href="/verify"
-              className="inline-flex min-h-[40px] items-center gap-1.5 rounded-full border border-[#E5E5E3] bg-[#F9F9F8] px-3 text-xs font-semibold text-[#0D0E0D] transition-colors hover:border-[#15803D] sm:px-4"
+              className="hidden min-h-[40px] items-center gap-1.5 rounded-full border border-[#E5E5E3] bg-[#F9F9F8] px-3 text-xs font-semibold text-[#0D0E0D] transition-colors hover:border-[#15803D] sm:inline-flex sm:px-4"
             >
               <ShieldCheck className="h-3.5 w-3.5 text-[#15803D]" />
               <span className="whitespace-nowrap">Scam Checker</span>
