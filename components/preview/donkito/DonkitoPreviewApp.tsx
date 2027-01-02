@@ -54,8 +54,8 @@ import {
 const COPY = {
   en: {
     draftBanner:
-      "Custom Preview Built for Donkito Resort · Sample Rates Editable in /admin",
-    draftSub: "Unlisted draft · Auto-expires in 7 days",
+      "Private preview for Donkito Resort · Sample rates editable in Owner Controls",
+    draftSub: "Private link · Available for 7 days",
     eyebrow: "01 // Exclusive Resort Escape — Lipa City, Batangas",
     heroTitle: "Private Pool & Glass Hall Escapes in Lipa.",
     heroSub:
@@ -79,8 +79,8 @@ const COPY = {
   },
   tl: {
     draftBanner:
-      "Custom Preview Para sa Donkito Resort · Sample Rates Editable sa /admin",
-    draftSub: "Unlisted draft · Auto-expires in 7 days",
+      "Private preview para sa Donkito Resort · Editable ang sample rates sa Owner Controls",
+    draftSub: "Private link · Available nang 7 days",
     eyebrow: "01 // Exclusive Resort Escape — Lipa City, Batangas",
     heroTitle: "Private Pool & Glass Hall Escapes in Lipa.",
     heroSub:
@@ -453,7 +453,7 @@ Est. Total: ${formatPHP(grandTotal)} (${formatPHP(perHead)}/head)
               ))}
             </div>
             <p className="mt-3 text-center font-mono text-[10px] text-[#737373]">
-              Architectural concept photos are swap-ready placeholders for Donkito Resort&apos;s raw gallery &amp; Reels.
+              Sample gallery shown below — ready to be replaced with your own resort photos and videos.
             </p>
           </div>
         </section>
@@ -895,7 +895,7 @@ Est. Total: ${formatPHP(grandTotal)} (${formatPHP(perHead)}/head)
                     </button>
                   </div>
                   <p className="mt-3 text-center text-[11px] text-[#525252]">
-                    Sample rates are editable in /admin. Confirm directly via verified phone before paying.
+                    Sample rates shown for preview — please confirm final pricing by phone before booking.
                   </p>
                 </div>
               </div>
@@ -1024,7 +1024,7 @@ Est. Total: ${formatPHP(grandTotal)} (${formatPHP(perHead)}/head)
                 )}
 
                 <p className="mt-2 font-mono text-[10px] text-[#737373]">
-                  Verified 2026 Lipa City travel benchmarks.
+                  Estimated 2026 Lipa City fares &amp; toll rates.
                 </p>
 
                 <div className="mt-4 flex flex-wrap gap-2.5">
@@ -1111,7 +1111,7 @@ Est. Total: ${formatPHP(grandTotal)} (${formatPHP(perHead)}/head)
                       Preview Notice
                     </p>
                     <p className="mt-1 text-xs font-semibold text-[#0D0E0D]">
-                      Private Preview Hub · Sample Rates Editable in /admin
+                      Private Preview · Sample rates shown
                     </p>
                   </div>
                 </div>

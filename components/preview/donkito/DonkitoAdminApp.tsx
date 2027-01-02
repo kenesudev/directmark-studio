@@ -197,7 +197,7 @@ export function DonkitoAdminApp() {
       {!unlocked ? (
         <PinGate
           title="Donkito Resort Owner Panel"
-          subtitle="Manage calendar availability, sample package rates, and booking requests. Changes reflect immediately on /preview/donkito-resort."
+          subtitle="Manage calendar availability, sample package rates, and booking requests. Changes show up immediately on your live preview page."
           expectedPin={DONKITO_DEMO_PIN}
           role="staff"
           onUnlock={() => setUnlocked(true)}
@@ -206,7 +206,7 @@ export function DonkitoAdminApp() {
         <main className="mx-auto max-w-5xl space-y-6 px-4 py-8 sm:px-6">
           <div className="flex flex-wrap items-center justify-between gap-3">
             <p className="text-xs text-[#525252]">
-              Placeholder preview gallery ready for 1-click swap with Donkito Resort&apos;s raw photos &amp; Reels.
+              Sample preview gallery — ready to be swapped with your own photos and videos.
             </p>
             <button
               type="button"

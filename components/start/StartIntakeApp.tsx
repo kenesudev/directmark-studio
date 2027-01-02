@@ -40,7 +40,7 @@ const PACKAGE_OPTIONS = [
   { label: "Quick-Launch 1-Page Site", price: "₱1,499" },
   { label: "Digital Event RSVP Micro-Site", price: "₱1,999" },
   { label: "Starter Official Site", price: "₱1,999 – ₱3,499" },
-  { label: "Founding Partner Cohort (3 Slots)", price: "₱6,500 (Reg. ₱8,500)" },
+  { label: "Founding Partner Offer (3 Slots)", price: "₱6,500 (Reg. ₱8,500)" },
   { label: "Direct Booking / Order System", price: "₱4,999 – ₱8,500" },
   { label: "Accredited Tour & Van Transfer Hub", price: "₱4,999 – ₱8,500" },
   { label: "Full Digital Flagship", price: "₱10,500 – ₱16,500" },
@@ -57,7 +57,7 @@ const TIMELINES = [
 
 export function StartIntakeApp() {
   const [bizType, setBizType] = useState(BUSINESS_TYPES[0]);
-  const [pkg, setPkg] = useState("Founding Partner Cohort (3 Slots)");
+  const [pkg, setPkg] = useState("Founding Partner Offer (3 Slots)");
   const [timeline, setTimeline] = useState(TIMELINES[0]);
   const [bizName, setBizName] = useState("");
   const [socialLink, setSocialLink] = useState("");

@@ -2,9 +2,15 @@
 /**
  * Permanent Pre-Deploy QA Gate for Directmark Studio.
  *
+ * Scans BOTH public source (`app/`, `components/`, `src/data/`, `lib/`) AND
+ * config (`src/config/studio.ts`) for:
+ *   1. Forbidden private/payment/dev leaks
+ *   2. Internal self-notes, phase labels & strategy jargon (comments stripped!)
+ *   3. Placeholder credentials (`TODO_`, `000000000`) and personal contact leaks
+ *
  * Usage:
- *   npm run qa:gate             # Fails on forbidden leaks; warns on TODO_ / 000000000
- *   npm run qa:gate -- --strict # Also fails on TODO_ / 000000000 before real outreach
+ *   npm run qa:gate             # Fails on leaks/self-notes; warns on TODO_ / 000000000
+ *   npm run qa:gate -- --strict # Also fails on TODO_ / 000000000 before outreach
  */
 import fs from "node:fs";
 import path from "node:path";
@@ -27,6 +33,25 @@ const FORBIDDEN_PATTERNS = [
   { name: "Kenesu", regex: /Kenesu/i },
   { name: "Vercel global edge", regex: /Vercel global edge/i },
   { name: ".vercel.app", regex: /\.vercel\.app/i },
+  { name: "directmarkstudio.com", regex: /directmarkstudio\.com/i },
+];
+
+// Checked with comments stripped so developer comments don't trigger false positives.
+const SELF_NOTE_PATTERNS = [
+  { name: "Phase 1/2/3", regex: /\bPhase\s+[123]\b/i },
+  { name: "Wave 1/2", regex: /\bWave\s+[12]\b/i },
+  { name: "Pre-launch", regex: /\bPre-launch\b/i },
+  { name: "Micro-offer", regex: /\bmicro-offers?\b/i },
+  { name: "Cohort", regex: /\bcohort\b/i },
+  { name: "Tier 1/2/3", regex: /\bTier\s+[123]\b/i },
+  { name: "scope-based", regex: /\bscope-based\b/i },
+  { name: "public contact channels", regex: /public contact channels/i },
+  { name: "sample placeholder", regex: /sample placeholder/i },
+  { name: "swap-ready placeholder", regex: /swap-ready placeholder/i },
+  { name: "browser geolocation", regex: /browser geolocation/i },
+  { name: "Haversine", regex: /\bHaversine\b/i },
+  { name: "auto-expires", regex: /auto-expires/i },
+  { name: "unlisted", regex: /\bunlisted\b/i },
 ];
 
 const PLACEHOLDER_PATTERNS = [
@@ -36,9 +61,12 @@ const PLACEHOLDER_PATTERNS = [
   { name: "Personal name (Kenneth)", regex: /\bKenneth\b/i },
 ];
 
-const PUBLIC_EXTRA_FORBIDDEN = [
-  { name: "directmarkstudio.com", regex: /directmarkstudio\.com/i },
-];
+function stripComments(src) {
+  return src
+    .replace(/\{\/\*[\s\S]*?\*\/\}/g, "")
+    .replace(/\/\*[\s\S]*?\*\//g, "")
+    .replace(/(^|[^:])\/\/.*$/gm, "$1");
+}
 
 function walkFiles(dirPath) {
   const full = path.join(ROOT, dirPath);
@@ -61,13 +89,24 @@ const publicTargets = [
 ];
 
 const forbiddenHits = [];
+const selfNoteHits = [];
+
 for (const rel of publicTargets) {
   const content = fs.readFileSync(path.join(ROOT, rel), "utf8");
   const lines = content.split(/\r?\n/);
   lines.forEach((line, idx) => {
-    for (const pat of [...FORBIDDEN_PATTERNS, ...PUBLIC_EXTRA_FORBIDDEN]) {
+    for (const pat of FORBIDDEN_PATTERNS) {
       if (pat.regex.test(line)) {
         forbiddenHits.push(`${rel}:${idx + 1} [${pat.name}] ${line.trim()}`);
+      }
+    }
+  });
+
+  const strippedLines = stripComments(content).split(/\r?\n/);
+  strippedLines.forEach((line, idx) => {
+    for (const pat of SELF_NOTE_PATTERNS) {
+      if (pat.regex.test(line)) {
+        selfNoteHits.push(`${rel}:${idx + 1} [${pat.name}] ${line.trim()}`);
       }
     }
   });
@@ -97,16 +136,23 @@ if (forbiddenHits.length > 0) {
 }
 console.log("PASS: 0 forbidden public-vs-private leaks.");
 
+if (selfNoteHits.length > 0) {
+  console.error(`\nFAIL: ${selfNoteHits.length} internal self-note / phase leak(s) found:`);
+  for (const hit of selfNoteHits) console.error(`  - ${hit}`);
+  process.exit(1);
+}
+console.log("PASS: 0 internal self-note / phase-label leaks.");
+
 if (placeholderHits.length > 0) {
   const header = STRICT ? "FAIL (--strict):" : "WARN (pre-credential build):";
-  console.warn(`\n${header} ${placeholderHits.length} placeholder credential(s) found:`);
+  console.warn(`\n${header} ${placeholderHits.length} placeholder/personal leak(s) found:`);
   for (const hit of placeholderHits) console.warn(`  - ${hit}`);
   if (STRICT) {
-    console.error("\nSwap real credentials in src/config/studio.ts before outreach.");
+    console.error("\nFix credentials/personal references before outreach.");
     process.exit(1);
   }
 } else {
-  console.log("PASS: 0 placeholder TODO_/000000000 credentials.");
+  console.log("PASS: 0 placeholder TODO_/000000000 or personal leaks.");
 }
 
 console.log("\nQA GATE PASSED.");

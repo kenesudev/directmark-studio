@@ -32,7 +32,7 @@ export async function generateMetadata({
   });
   return {
     title: `${config.propertyName} — Private Concept Preview | Directmark Studio`,
-    description: `${config.tagline} in ${config.location}. Unlisted direct booking & Official Verified Hub preview prepared by Directmark Studio.`,
+    description: `${config.tagline} in ${config.location}. Private direct booking & verified preview prepared by Directmark Studio.`,
     robots: { index: false, follow: false },
     openGraph: {
       title: `${config.propertyName} — Direct Booking Preview`,

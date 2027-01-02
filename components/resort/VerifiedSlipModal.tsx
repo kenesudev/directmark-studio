@@ -51,7 +51,7 @@ export function VerifiedSlipModal({
   downpayment,
   verifiedPaymentAccount = {
     label: "Official Registered Account",
-    accountName: "Casa Verde Private Villas (sample placeholder)",
+    accountName: "Casa Verde Private Villas (Demo Account)",
     reviewUrl: "",
   },
   lang = "en",
@@ -155,7 +155,7 @@ Only confirm reservations through the official registered property account name 
           <div className="rounded-xl border border-[#15803D]/30 bg-[#F0FDF4] p-4">
             <div className="mb-2 flex items-center gap-1.5 font-mono text-[11px] font-semibold uppercase tracking-wider text-[#15803D]">
               <Lock className="h-3.5 w-3.5" />
-              <span>Anti-Scam Payment Name Notice</span>
+              <span>Verify the Recipient Name Before Paying</span>
             </div>
             <ul className="space-y-1.5 text-xs text-[#0D0E0D]">
               <li className="flex items-start gap-1.5">

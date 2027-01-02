@@ -121,7 +121,7 @@ export function PinGate({
           </p>
         ) : (
           <p className="mb-4 text-center text-xs text-[#525252]">
-            Rate-limited server-verified PIN (max 5 attempts / 15 min).
+            Protected with a 4-digit PIN (5 attempts per 15 minutes).
           </p>
         )}
 

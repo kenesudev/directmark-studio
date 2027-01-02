@@ -13,7 +13,7 @@ const ogImg = buildOgImageUrl({
 export const metadata: Metadata = {
   title: "Donkito Resort — Private Preview Hub (Lipa City, Batangas)",
   description:
-    "Custom unlisted mobile preview built for Donkito Resort (Lalamunan St., Lipa City, Batangas). Sample rates editable in /admin.",
+    "Private mobile preview built for Donkito Resort (Lalamunan St., Lipa City, Batangas).",
   robots: {
     index: false,
     follow: false,

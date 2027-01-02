@@ -121,7 +121,7 @@ export function VerifiedDirectoryApp() {
       const point = await requestUserLocation();
       setGpsPoint(point);
       setSortByDistance(true);
-      setLocationNote("Sorted nearest to your current GPS location (₱0 browser geolocation).");
+      setLocationNote("Sorted nearest to your current location.");
       setToast("Near Me sorting enabled ✓");
     } catch (err) {
       setLocationNote(
@@ -630,7 +630,7 @@ export function VerifiedDirectoryApp() {
       <footer className="border-t border-[#E5E5E3] bg-[#F9F9F8] py-8">
         <div className="mx-auto flex max-w-6xl flex-col items-start justify-between gap-3 px-4 text-xs text-[#525252] sm:flex-row sm:items-center sm:px-6 lg:px-8">
           <p>
-            © 2026 {STUDIO_CONFIG.name}. Pre-launch concept showcases are fictional demonstrations only.
+            © 2026 {STUDIO_CONFIG.name}. Concept showcases are fictional demonstrations for preview purposes.
           </p>
           <div className="flex flex-wrap gap-5 font-semibold text-[#0D0E0D]">
             <Link href="/" className="hover:underline">Home</Link>

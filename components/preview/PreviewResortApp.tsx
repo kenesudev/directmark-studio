@@ -134,7 +134,7 @@ export function PreviewResortApp({ config }: PreviewResortAppProps) {
 
   const claimUrl = buildMessengerUrl(
     "directmarkstudio",
-    `Hi Directmark Studio! I viewed the private preview for ${config.propertyName} (/preview/${config.slug}) and would like to launch it for our resort.`
+    `Hi Directmark Studio! I viewed the private preview for ${config.propertyName} and would like to launch it for our resort.`
   );
 
   const refCode = generateBookingRef(selectedDateKey, activeSlot.id).replace(
@@ -261,18 +261,18 @@ ${payoutText}
 
           <p className="min-w-0 flex-1 truncate text-center text-[11px] text-white/90 sm:text-xs">
             <span className="font-semibold text-white md:hidden">
-              Private draft · Expires in 7 days
+              Private preview for {config.propertyName}
             </span>
             <span className="hidden font-semibold text-white md:inline">
               Private draft preview prepared exclusively for {config.propertyName}
             </span>
             <span className="hidden md:inline">
               {" "}
-              · Auto-expires in 7 days
+              · Available for 7 days
             </span>
             <span className="hidden lg:inline">
               {" "}
-              · Unlisted · Reply &ldquo;Remove&rdquo; to delete immediately
+              · Message us anytime to update or remove
             </span>
           </p>
 

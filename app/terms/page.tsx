@@ -84,7 +84,7 @@ export default function TermsPage() {
               5. Concept Showcase &amp; Third-Party Non-Affiliation Disclaimer
             </h2>
             <p className="mt-2">
-              <strong className="text-[#0D0E0D]">Casa Verde Private Villa</strong> and <strong className="text-[#0D0E0D]">Kape Lipa Roastery</strong> are fictional concept demonstrations created by Directmark Studio to illustrate booking and ordering experiences. All sample rates, schedules, phone numbers, and venue details are illustrative only and do not represent real reservations or commercial offers.
+              <strong className="text-[#0D0E0D]">Casa Verde Private Villa</strong>, <strong className="text-[#0D0E0D]">Kape Lipa Roastery</strong>, and <strong className="text-[#0D0E0D]">Lipa Rally Court Club</strong> are fictional concept demonstrations created by Directmark Studio to illustrate booking and ordering experiences. All sample rates, schedules, phone numbers, and venue details are illustrative only and do not represent real reservations or commercial offers.
             </p>
             <p className="mt-3">
               Directmark Studio is an independent studio and is <strong className="text-[#0D0E0D]">not affiliated with, endorsed by, or sponsored by</strong> Meta/Facebook, Messenger, Airbnb, Agoda, Booking.com, Viber, Google, or any listed sample venue.

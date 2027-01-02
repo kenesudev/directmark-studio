@@ -39,7 +39,7 @@ const CHECKLIST_ITEMS = [
   {
     id: "maps",
     title: "Google Maps Pin & Exact Address",
-    detail: "Share your live Google Maps pin link so our Haversine distance card, Google Maps, and Waze deep links point to your exact gate.",
+    detail: "Share your Google Maps pin link so your distance estimate, Google Maps, and Waze directions point right to your gate.",
   },
   {
     id: "commute",
@@ -48,8 +48,8 @@ const CHECKLIST_ITEMS = [
   },
   {
     id: "policy",
-    title: "Asset-First & 2-Round Revision Policy Confirmed",
-    detail: "Build timer begins once all items above are sent. Includes 2 consolidated revision rounds; extra updates route to Seasonal Refresh (₱999) or Starter Care.",
+    title: "Launch Materials & Revision Policy",
+    detail: "Timeline starts once all items above are sent. Includes 2 rounds of revisions; extra updates are available via Seasonal Refresh (₱999) or Starter Care.",
   },
 ];
 

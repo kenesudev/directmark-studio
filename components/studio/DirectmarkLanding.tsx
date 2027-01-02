@@ -319,7 +319,7 @@ Package Interest: ${pkgInterest}${message.trim() ? `\nNotes: ${message.trim()}` 
               </span>
               <span className="inline-flex items-center gap-1.5">
                 <Zap className="h-3.5 w-3.5 text-[#15803D]" />
-                Built for 3G/4G Provincial Data
+                Fast on 3G/4G Mobile Data
               </span>
               <span className="inline-flex items-center gap-1.5">
                 <Smartphone className="h-3.5 w-3.5 text-[#15803D]" />
@@ -771,7 +771,7 @@ Package Interest: ${pkgInterest}${message.trim() ? `\nNotes: ${message.trim()}` 
               <div className="mb-4 flex flex-col justify-between gap-2 sm:flex-row sm:items-end">
                 <div>
                   <p className="font-mono text-[10px] font-semibold uppercase tracking-widest text-[#15803D]">
-                    100% Digital Micro-Offers · ₱499 – ₱1,999
+                    Quick Essentials · ₱499 – ₱1,999
                   </p>
                   <h3 className="mt-0.5 font-display text-lg font-bold text-[#0D0E0D]">
                     Fast, remote-delivered essentials before a full build
@@ -812,7 +812,7 @@ Package Interest: ${pkgInterest}${message.trim() ? `\nNotes: ${message.trim()}` 
                 ))}
               </div>
               <p className="mt-3 text-[11px] text-[#525252]">
-                100% remote Phase 1 delivery: all QR codes are supplied as downloadable print-ready PDF/PNG vector files you can print locally anytime.
+                Delivered digitally: all QR codes come as downloadable, print-ready PDF and PNG files you can print anytime.
               </p>
             </div>
 
@@ -1063,7 +1063,7 @@ Package Interest: ${pkgInterest}${message.trim() ? `\nNotes: ${message.trim()}` 
               {/* Enhanced Digital Add-Ons Row */}
               <div className="mt-6 rounded-2xl border border-[#E5E5E3] bg-white p-5 sm:p-6">
                 <p className="mb-3 font-mono text-[10px] font-semibold uppercase tracking-widest text-[#15803D]">
-                  Optional Digital Add-Ons (100% Remote Phase 1)
+                  Optional Add-Ons
                 </p>
                 <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
                   {OPTIONAL_ADDONS.map((addon) => (
@@ -1147,7 +1147,7 @@ Package Interest: ${pkgInterest}${message.trim() ? `\nNotes: ${message.trim()}` 
               <div className="relative z-10 max-w-2xl">
                 <span className="inline-flex items-center gap-1.5 rounded-full border border-white/20 bg-white/5 px-3 py-1 font-mono text-[10px] font-semibold uppercase tracking-wider text-white">
                   <Sparkles className="h-3 w-3 text-[#4ADE80]" />
-                  Founding Partner Cohort · {formatPHP(STUDIO_CONFIG.foundingRate)}
+                  Founding Partner Offer · {formatPHP(STUDIO_CONFIG.foundingRate)}
                 </span>
                 <h2 className="mt-4 font-display text-2xl font-bold tracking-[-0.02em] text-white sm:text-3xl">
                   Real partners, real results — zero fabricated testimonials.
@@ -1714,8 +1714,8 @@ Package Interest: ${pkgInterest}${message.trim() ? `\nNotes: ${message.trim()}` 
                   <li><a href="#solutions" className="hover:text-white">Solutions</a></li>
                   <li><a href="#pricing" className="hover:text-white">Pricing</a></li>
                   <li><Link href="/verified" className="hover:text-white">Verified Directory</Link></li>
-                  <li><Link href="/verify" className="hover:text-white">Scam Checker (/verify)</Link></li>
-                  <li><Link href="/start" className="hover:text-white">60-Sec Intake (/start)</Link></li>
+                  <li><Link href="/verify" className="hover:text-white">Scam Checker</Link></li>
+                  <li><Link href="/start" className="hover:text-white">Quick Preview Form</Link></li>
                   <li><Link href="/onboarding" className="hover:text-white">Client Checklist</Link></li>
                   <li><a href="#faq" className="hover:text-white">FAQ</a></li>
                 </ul>

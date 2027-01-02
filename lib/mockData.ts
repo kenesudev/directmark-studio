@@ -247,7 +247,7 @@ export function buildInitialResortState(): ResortState {
     },
     verifiedPaymentAccount: {
       label: "Official Registered Account",
-      accountName: "Casa Verde Private Villas (sample placeholder)",
+      accountName: "Casa Verde Private Villas (Demo Account)",
       reviewUrl: "https://www.google.com/maps/search/Casa+Verde+Lipa+City",
     },
   };
@@ -384,15 +384,15 @@ export const STUDIO_PRICING_TIERS = [
   {
     id: "founding-partner",
     badge: "3 Slots Only",
-    name: "Founding Partner Cohort",
+    name: "Founding Partner Offer",
     priceRange: "₱6,500",
     billing: "Reg. ₱8,500 · one-time",
     delivery: "5–7 days",
     target: "Lipa, Laiya & Tagaytay venues (case study exchange)",
     popular: false,
     features: [
-      "Full Tier 2 Direct Booking Hub (same scope as ₱8,500)",
-      "Free Featured /verified placement during launch cohort",
+      "Complete Direct Booking Hub (same scope as ₱8,500)",
+      "Free Featured Verified Directory listing for founding partners",
       "Priority build slot with direct Viber/Messenger support",
       "Optional .ics iCal sync & review link ready to connect",
     ],
@@ -514,7 +514,7 @@ export const OPTIONAL_ADDONS = [
   {
     name: "Seasonal Promo Refresh",
     price: "₱999 – ₱1,500",
-    note: "One-off 24–48 hr banner, holiday rate & social preview sprint for non-retainer clients.",
+    note: "One-off 24–48 hr banner, holiday rate, and social preview refresh — no monthly plan required.",
   },
   {
     name: "Custom Domain Setup",
