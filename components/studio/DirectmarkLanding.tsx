@@ -186,11 +186,15 @@ Package Interest: ${pkgInterest}${message.trim() ? `\nNotes: ${message.trim()}` 
         }),
       });
     } catch {
-      // non-fatal; Messenger/Viber handoff below guarantees delivery
+      // non-fatal; Messenger/Email handoff below guarantees delivery
     } finally {
       setInquirySubmitting(false);
       setInquirySent(true);
-      setToast("Inquiry ready! Send via Messenger, Viber, or email.");
+      setToast(
+        hasViber
+          ? "Inquiry ready! Send via Messenger, Viber, or email."
+          : "Inquiry ready! Send via Messenger or email."
+      );
     }
   };
 
@@ -199,7 +203,8 @@ Package Interest: ${pkgInterest}${message.trim() ? `\nNotes: ${message.trim()}` 
     if (ok) setToast("Inquiry details copied to clipboard.");
   };
 
-  const viberDirectHref = buildViberChatUrl(STUDIO_CONFIG.viberNumber);
+  const hasViber = Boolean(STUDIO_CONFIG.viberNumber.trim());
+  const viberDirectHref = hasViber ? buildViberChatUrl(STUDIO_CONFIG.viberNumber) : "";
 
   return (
     <div className="min-h-screen bg-white pb-24 text-[#0D0E0D] md:pb-0">
@@ -1430,13 +1435,23 @@ Package Interest: ${pkgInterest}${message.trim() ? `\nNotes: ${message.trim()}` 
                     <MessageCircle className="h-4 w-4" />
                     <span>Message on Messenger</span>
                   </a>
-                  <a
-                    href={viberDirectHref}
-                    className="inline-flex h-11 items-center gap-2 rounded-full border border-[#0D0E0D] bg-white px-5 text-xs font-semibold text-[#0D0E0D] hover:bg-[#F9F9F8]"
-                  >
-                    <Phone className="h-4 w-4" />
-                    <span>Chat on Viber</span>
-                  </a>
+                  {hasViber ? (
+                    <a
+                      href={viberDirectHref}
+                      className="inline-flex h-11 items-center gap-2 rounded-full border border-[#0D0E0D] bg-white px-5 text-xs font-semibold text-[#0D0E0D] hover:bg-[#F9F9F8]"
+                    >
+                      <Phone className="h-4 w-4" />
+                      <span>Chat on Viber</span>
+                    </a>
+                  ) : (
+                    <a
+                      href={`mailto:${STUDIO_CONFIG.email}`}
+                      className="inline-flex h-11 items-center gap-2 rounded-full border border-[#0D0E0D] bg-white px-5 text-xs font-semibold text-[#0D0E0D] hover:bg-[#F9F9F8]"
+                    >
+                      <Mail className="h-4 w-4" />
+                      <span>Email Studio</span>
+                    </a>
+                  )}
                 </div>
               </div>
 
@@ -1595,8 +1610,9 @@ Package Interest: ${pkgInterest}${message.trim() ? `\nNotes: ${message.trim()}` 
                             Preview brief prepared for {bizName}
                           </p>
                           <p className="mt-0.5 text-xs text-[#525252]">
-                            Send directly via Messenger, Viber, or copy and email to{" "}
-                            {STUDIO_CONFIG.email}. We reply within 24 hours (Mon–Sat).
+                            {hasViber
+                              ? `Send directly via Messenger, Viber, or copy and email to ${STUDIO_CONFIG.email}. We reply within 24 hours (Mon–Sat).`
+                              : `Send directly via Messenger or copy and email to ${STUDIO_CONFIG.email}. We reply within 24 hours (Mon–Sat).`}
                           </p>
                         </div>
                       </div>
@@ -1619,13 +1635,25 @@ Package Interest: ${pkgInterest}${message.trim() ? `\nNotes: ${message.trim()}` 
                           <span>Send via Messenger</span>
                           <ExternalLink className="h-3.5 w-3.5 opacity-85" />
                         </a>
-                        <a
-                          href={viberDirectHref}
-                          className="flex h-12 items-center justify-center gap-2 rounded-full border border-[#0D0E0D] bg-white px-4 text-xs font-semibold text-[#0D0E0D] hover:bg-[#F9F9F8]"
-                        >
-                          <Phone className="h-4 w-4" />
-                          <span>Chat on Viber</span>
-                        </a>
+                        {hasViber ? (
+                          <a
+                            href={viberDirectHref}
+                            className="flex h-12 items-center justify-center gap-2 rounded-full border border-[#0D0E0D] bg-white px-4 text-xs font-semibold text-[#0D0E0D] hover:bg-[#F9F9F8]"
+                          >
+                            <Phone className="h-4 w-4" />
+                            <span>Chat on Viber</span>
+                          </a>
+                        ) : (
+                          <a
+                            href={`mailto:${STUDIO_CONFIG.email}?subject=${encodeURIComponent(
+                              `Free Preview Request — ${bizName}`
+                            )}&body=${encodeURIComponent(inquirySummary)}`}
+                            className="flex h-12 items-center justify-center gap-2 rounded-full border border-[#0D0E0D] bg-white px-4 text-xs font-semibold text-[#0D0E0D] hover:bg-[#F9F9F8]"
+                          >
+                            <Mail className="h-4 w-4" />
+                            <span>Send via Email</span>
+                          </a>
+                        )}
                       </div>
 
                       <div className="flex items-center justify-between pt-1 text-xs">
@@ -1730,11 +1758,13 @@ Package Interest: ${pkgInterest}${message.trim() ? `\nNotes: ${message.trim()}` 
                       Messenger ↗
                     </a>
                   </li>
-                  <li>
-                    <a href={viberDirectHref} className="hover:text-white">
-                      Viber Chat ↗
-                    </a>
-                  </li>
+                  {hasViber && (
+                    <li>
+                      <a href={viberDirectHref} className="hover:text-white">
+                        Viber Chat ↗
+                      </a>
+                    </li>
+                  )}
                   <li className="text-white/65">{STUDIO_CONFIG.shortLocation}</li>
                 </ul>
               </div>

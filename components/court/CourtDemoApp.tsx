@@ -26,7 +26,7 @@ import { loadCourtStateSync } from "@/lib/storage";
 import { CourtId, CourtSlotStatus, CourtState } from "@/lib/types";
 import {
   buildMessengerUrl,
-  buildViberChatUrl,
+  buildViberUrl,
   copyToClipboard,
   formatDisplayDate,
   formatPHP,
@@ -718,7 +718,7 @@ Direct inquiry — staff will confirm your slot shortly.`;
                   <ExternalLink className="h-3.5 w-3.5 shrink-0 opacity-80" />
                 </button>
                 <a
-                  href={buildViberChatUrl(STUDIO_CONFIG.viberNumber)}
+                  href={buildViberUrl(slipText)}
                   className="inline-flex h-12 items-center justify-center gap-1.5 whitespace-nowrap rounded-full border border-[#0D0E0D] bg-white px-4 text-xs font-semibold text-[#0D0E0D] transition-all duration-150 ease-editorial hover:bg-[#F9F9F8] active:scale-[0.98]"
                 >
                   <Phone className="h-4 w-4 shrink-0" />

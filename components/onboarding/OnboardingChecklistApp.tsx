@@ -69,14 +69,19 @@ export function OnboardingChecklistApp() {
     (checkedIds.length / CHECKLIST_ITEMS.length) * 100
   );
 
+  const hasViber = Boolean(STUDIO_CONFIG.viberNumber.trim());
+
   const summaryText = useMemo(() => {
     const lines = CHECKLIST_ITEMS.map(
       (item) => `${checkedIds.includes(item.id) ? "[x]" : "[ ]"} ${item.title}`
     ).join("\n");
+    const sendLine = hasViber
+      ? `Send assets via Viber (${STUDIO_CONFIG.viberNumber}) or Messenger (${STUDIO_CONFIG.messengerUrl}).`
+      : `Send assets via Messenger (${STUDIO_CONFIG.messengerUrl}) or Email (${STUDIO_CONFIG.email}).`;
     return `${STUDIO_CONFIG.name} — Asset Drop Checklist\nBusiness: ${
       bizName.trim() || "[Your Business Name]"
-    }\nProgress: ${checkedIds.length}/${CHECKLIST_ITEMS.length} ready (${progressPct}%)\n\n${lines}\n\nSend assets via Viber (${STUDIO_CONFIG.viberNumber}) or Messenger (${STUDIO_CONFIG.messengerUrl}).`;
-  }, [bizName, checkedIds, progressPct]);
+    }\nProgress: ${checkedIds.length}/${CHECKLIST_ITEMS.length} ready (${progressPct}%)\n\n${lines}\n\n${sendLine}`;
+  }, [bizName, checkedIds, hasViber, progressPct]);
 
   const handleCopy = async () => {
     const ok = await copyToClipboard(summaryText);
@@ -195,7 +200,9 @@ export function OnboardingChecklistApp() {
               Ready to share your progress?
             </p>
             <p className="mt-0.5 text-xs text-[#525252]">
-              Copy your checklist summary and paste it into your active Viber or Messenger thread.
+              {hasViber
+                ? "Copy your checklist summary and paste it into your active Viber or Messenger thread."
+                : "Copy your checklist summary and send it via Messenger or Email."}
             </p>
           </div>
           <button

@@ -32,6 +32,12 @@ const FORBIDDEN_PATTERNS = [
 const PLACEHOLDER_PATTERNS = [
   { name: "TODO_", regex: /TODO_/ },
   { name: "000000000", regex: /000000000/ },
+  { name: "Personal email (kenesudigitals)", regex: /kenesudigitals/i },
+  { name: "Personal name (Kenneth)", regex: /\bKenneth\b/i },
+];
+
+const PUBLIC_EXTRA_FORBIDDEN = [
+  { name: "directmarkstudio.com", regex: /directmarkstudio\.com/i },
 ];
 
 function walkFiles(dirPath) {
@@ -59,7 +65,7 @@ for (const rel of publicTargets) {
   const content = fs.readFileSync(path.join(ROOT, rel), "utf8");
   const lines = content.split(/\r?\n/);
   lines.forEach((line, idx) => {
-    for (const pat of FORBIDDEN_PATTERNS) {
+    for (const pat of [...FORBIDDEN_PATTERNS, ...PUBLIC_EXTRA_FORBIDDEN]) {
       if (pat.regex.test(line)) {
         forbiddenHits.push(`${rel}:${idx + 1} [${pat.name}] ${line.trim()}`);
       }
@@ -67,6 +73,7 @@ for (const rel of publicTargets) {
   });
 }
 
+// Note: Intentionally empty `viberNumber: ""` is valid in Phase 1 (Email + Messenger only).
 const placeholderHits = [];
 for (const rel of [...publicTargets, ...CONFIG_FILES.filter((f) => fs.existsSync(path.join(ROOT, f)))]) {
   const content = fs.readFileSync(path.join(ROOT, rel), "utf8");

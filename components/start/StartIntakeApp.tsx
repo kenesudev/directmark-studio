@@ -8,6 +8,7 @@ import {
   Check,
   Copy,
   ExternalLink,
+  Mail,
   MessageCircle,
   Phone,
   ShieldCheck,
@@ -64,6 +65,7 @@ export function StartIntakeApp() {
   const [notes, setNotes] = useState("");
   const [copied, setCopied] = useState(false);
   const [toast, setToast] = useState<string | null>(null);
+  const hasViber = Boolean(STUDIO_CONFIG.viberNumber.trim());
 
   const briefText = `Hi ${STUDIO_CONFIG.name}! Here's my 60-second project brief:
 
@@ -124,7 +126,10 @@ Looking forward to seeing a free mobile preview!`;
             Start your free custom preview
           </h1>
           <p className="mt-3 text-sm leading-relaxed text-[#525252] sm:text-base">
-            Pick your business type, goal, and timeline below to generate a clean inquiry brief — zero long forms, zero sales pressure. Send via Viber or Messenger in one tap.
+            Pick your business type, goal, and timeline below to generate a clean inquiry brief — zero long forms, zero sales pressure.{" "}
+            {hasViber
+              ? "Send via Viber or Messenger in one tap."
+              : "Send via Messenger or Email in one tap."}
           </p>
         </div>
 
@@ -293,13 +298,25 @@ Looking forward to seeing a free mobile preview!`;
                   <ExternalLink className="h-3.5 w-3.5 opacity-85" />
                 </a>
 
-                <a
-                  href={buildViberChatUrl(STUDIO_CONFIG.viberNumber)}
-                  className="flex h-12 w-full items-center justify-center gap-2 rounded-full bg-[#0D0E0D] px-5 text-xs font-semibold text-white transition-all duration-150 ease-editorial hover:bg-[#1F201F] active:scale-[0.98]"
-                >
-                  <Phone className="h-4 w-4" />
-                  <span>Send via Viber</span>
-                </a>
+                {hasViber ? (
+                  <a
+                    href={buildViberChatUrl(STUDIO_CONFIG.viberNumber)}
+                    className="flex h-12 w-full items-center justify-center gap-2 rounded-full bg-[#0D0E0D] px-5 text-xs font-semibold text-white transition-all duration-150 ease-editorial hover:bg-[#1F201F] active:scale-[0.98]"
+                  >
+                    <Phone className="h-4 w-4" />
+                    <span>Send via Viber</span>
+                  </a>
+                ) : (
+                  <a
+                    href={`mailto:${STUDIO_CONFIG.email}?subject=${encodeURIComponent(
+                      `Project Brief — ${bizName.trim() || bizType}`
+                    )}&body=${encodeURIComponent(briefText)}`}
+                    className="flex h-12 w-full items-center justify-center gap-2 rounded-full bg-[#0D0E0D] px-5 text-xs font-semibold text-white transition-all duration-150 ease-editorial hover:bg-[#1F201F] active:scale-[0.98]"
+                  >
+                    <Mail className="h-4 w-4" />
+                    <span>Send via Email</span>
+                  </a>
+                )}
 
                 <button
                   type="button"
